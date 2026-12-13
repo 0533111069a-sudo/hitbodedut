@@ -17,32 +17,10 @@
 ## הגדרה ראשונה (פעם אחת)
 
 ### 1. Supabase
-1. פותחים פרויקט חדש ב-supabase.com.
-2. **SQL Editor:** מדביקים את כל `supabase_schema.sql` ולוחצים Run.
-3. **Authentication → Sign In / Providers → Email:** מפעילים את Email ואת Confirm email.
-4. **Authentication → Emails → Templates:** מחליפים שתי תבניות, כדי שבמייל יגיע קוד (קישור לא יודע לחזור לתוך אפליקציה מותקנת):
-   - **Confirm signup**, נושא: `הקוד שלך ל״ההתבודדות שלי״`
-     ```html
-     <div dir="rtl" style="font-family:sans-serif">
-       <h2>ברוכים הבאים לפינה השקטה שלך</h2>
-       <p>זה הקוד לאישור החשבון:</p>
-       <p style="font-size:28px;letter-spacing:6px"><b>{{ .Token }}</b></p>
-       <p>מקלידים אותו באפליקציה. אם לא נרשמת, אפשר להתעלם מהמייל.</p>
-     </div>
-     ```
-   - **Reset password**, נושא: `קוד לאיפוס הסיסמה`
-     ```html
-     <div dir="rtl" style="font-family:sans-serif">
-       <h2>איפוס סיסמה</h2>
-       <p>זה הקוד לבחירת סיסמה חדשה:</p>
-       <p style="font-size:28px;letter-spacing:6px"><b>{{ .Token }}</b></p>
-       <p>אם לא ביקשת איפוס, אפשר להתעלם מהמייל.</p>
-     </div>
-     ```
-5. **Settings → API Keys:** מעתיקים את Project URL ואת המפתח `anon` / `publishable` אל `config.json`.
-   **לא** את `service_role` / `secret`: הוא סודי, ו-`tools/build.py` יסרב לבנות איתו.
-
-> שליחת מיילים: השרת המובנה של Supabase מוגבל למספר קטן של מיילים בשעה. כשיש יותר משתמשים, מחברים שירות מיילים (למשל Resend) ב-Authentication → Emails → SMTP Settings.
+1. פרויקט ב-supabase.com, ואז ב-**SQL Editor**: להריץ את כל `supabase_schema.sql`.
+2. **Authentication → Sign In / Providers:** ‏Email מופעל, **Confirm email כבוי**. הכניסה היא בשם משתמש וסיסמה בלבד, ולא נשלחים מיילים.
+   מאחורי הקלעים כל שם משתמש הופך לכתובת פנימית (למשל `uhadas@hitbodedut.app`). אין לה תיבת דואר, ולכן אין שחזור סיסמה.
+3. **Settings → API Keys:** מעתיקים את Project URL ואת המפתח `publishable` / `anon` אל `config.json`. **לא** את `secret` / `service_role`.
 
 ### 2. GitHub
 1. מעלים את כל התיקייה הזאת למאגר הפרטי.

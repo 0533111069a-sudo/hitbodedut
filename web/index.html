@@ -287,7 +287,7 @@ const nid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}con
 
 /* ── כל הניסוחים באפליקציה: ברירות מחדל, לפי קבוצות ── */
 const G=[
- ['כניסה והרשמה',{auth_title:'ההתבודדות שלי',auth_sub:'פינה שקטה משלך, בקצב שלך. בלי ציונים, בלי לחץ — רק זמן לדבר מהלב.',tab_login:'כניסה',tab_signup:'הרשמה',ph_name:'השם שלי',ph_mail:'כתובת מייל',ph_pass:'סיסמה',ph_pass2:'אימות סיסמה',pass_hint:'לפחות 8 תווים',login_btn:'להיכנס',signup_btn:'ליצור את המרחב שלי',forgot:'שכחתי סיסמה',fg_title:'איפוס סיסמה',fg_sub:'נשלח קוד למייל שלך, ואיתו בוחרים סיסמה חדשה.',fg_btn:'לשלוח לי קוד',v_title:'בדיקת המייל',v_sub:'שלחנו קוד אל {מייל}. מקלידים אותו כאן:',v_btn:'אישור',v_resend:'לשלוח קוד חדש',cm_title:'בדיקת המייל',cm_signup:'שלחנו קישור אל {מייל}. לוחצים עליו כדי לאשר את החשבון, ואז חוזרים לכאן ונכנסים עם המייל והסיסמה.',cm_recovery:'שלחנו קישור לאיפוס אל {מייל}. לוחצים עליו ובוחרים סיסמה חדשה, ואז חוזרים לכאן ונכנסים איתה.',cm_spam:'לא הגיע תוך כמה דקות? כדאי לבדוק גם בתיקיית הספאם או קידומי מכירות.',cm_resend:'לשלוח את הקישור שוב',ok_title:'החשבון אושר',ok_sub:'אפשר לחזור לאפליקציה בטלפון ולהיכנס עם המייל והסיסמה, או להמשיך מכאן.',ok_btn:'להמשיך כאן',link_bad:'הקישור כבר נוצל או שפג תוקפו. אפשר לבקש קישור חדש.',np_done:'הסיסמה עודכנה. אפשר להיכנס איתה גם באפליקציה בטלפון.',np_title:'סיסמה חדשה',np_btn:'לשמור את הסיסמה',back_login:'חזרה לכניסה',auth_priv:'כל מה שנכתב כאן פרטי לגמרי ונשמר רק בחשבון שלך.'}],
+ ['כניסה והרשמה',{auth_title:'ההתבודדות שלי',auth_sub:'פינה שקטה משלך, בקצב שלך. בלי ציונים, בלי לחץ — רק זמן לדבר מהלב.',tab_login:'כניסה',tab_signup:'הרשמה',ph_name:'השם שלי',ph_mail:'כתובת מייל',ph_user:'שם משתמש',user_hint:'אותיות בעברית או באנגלית, מספרים או _ (בין 3 ל-20 תווים)',forgot_note:'אין כאן מייל, ולכן אי אפשר לשחזר סיסמה שנשכחה. כדאי לשמור אותה במקום בטוח.',ph_pass:'סיסמה',ph_pass2:'אימות סיסמה',pass_hint:'לפחות 6 תווים',login_btn:'להיכנס',signup_btn:'ליצור את המרחב שלי',forgot:'שכחתי סיסמה',fg_title:'איפוס סיסמה',fg_sub:'נשלח קוד למייל שלך, ואיתו בוחרים סיסמה חדשה.',fg_btn:'לשלוח לי קוד',v_title:'בדיקת המייל',v_sub:'שלחנו קוד אל {מייל}. מקלידים אותו כאן:',v_btn:'אישור',v_resend:'לשלוח קוד חדש',cm_title:'בדיקת המייל',cm_signup:'שלחנו קישור אל {מייל}. לוחצים עליו כדי לאשר את החשבון, ואז חוזרים לכאן ונכנסים עם המייל והסיסמה.',cm_recovery:'שלחנו קישור לאיפוס אל {מייל}. לוחצים עליו ובוחרים סיסמה חדשה, ואז חוזרים לכאן ונכנסים איתה.',cm_spam:'לא הגיע תוך כמה דקות? כדאי לבדוק גם בתיקיית הספאם או קידומי מכירות.',cm_resend:'לשלוח את הקישור שוב',ok_title:'החשבון אושר',ok_sub:'אפשר לחזור לאפליקציה בטלפון ולהיכנס עם המייל והסיסמה, או להמשיך מכאן.',ok_btn:'להמשיך כאן',link_bad:'הקישור כבר נוצל או שפג תוקפו. אפשר לבקש קישור חדש.',np_done:'הסיסמה עודכנה. אפשר להיכנס איתה גם באפליקציה בטלפון.',np_title:'סיסמה חדשה',np_btn:'לשמור את הסיסמה',back_login:'חזרה לכניסה',auth_priv:'כל מה שנכתב כאן פרטי לגמרי ונשמר רק בחשבון שלך.'}],
  ['מסך הבית',{g_morning:'בוקר טוב',g_noon:'צהריים טובים',g_evening:'ערב טוב',g_night:'לילה שקט',enc_empty:'כאן יופיעו המילים שמרימות אותך',enc_empty_s:'אפשר להוסיף אותן בסטודיו, בבנק העידוד.',focus_lbl:'המוקד שלי החודש:',dur_title:'כמה זמן נותנים לעצמנו היום?',dur_min:'{דקות} דקות',dur_open:'פתוח, בלי שעון',start:'להתחיל',heart_lbl:'בלב שלי עכשיו · יופיעו בזמן השקט',heart_add:'להוסיף',nav_home:'הפינה שלי',nav_garden:'הגינה',nav_studio:'הסטודיו'}],
  ['טיימר',{br_in:'שאיפה…',br_out:'נשיפה…',paused:'בהשהיה',pause:'השהיה',resume:'להמשיך',done:'סיימתי',timer_empty:'אין כרגע נושאים מסומנים ״בלב״. פשוט להיות כאן זה מספיק.'}],
  ['קופסת האוצרות',{tr_title:'הוספה לקופסת האוצרות',tr_after:'{דקות} דקות של שקט. איזה יופי.',tr_quick:'רגע קטן ששווה לשמור.',tr_ask:'רוצה לרשום משהו בשורה אחת?',ph_tr:'שורה אחת, מהלב',tr_gift:'להוסיף גם לתיבת המתנות',tr_save:'לשמור',tr_skip:'אולי בפעם אחרת'}],
@@ -360,6 +360,10 @@ const prayerTitle=id=>id?byId(S.prayers,id)?.title||'':'';
 
 /* ════════════ Supabase: חשבונות ושמירה ════════════ */
 const SITE=CFG.siteUrl||'';
+const normUser=u=>String(u||'').trim().toLowerCase().replace(/\s+/g,'_');
+const validUser=u=>/^[a-z0-9_\u05D0-\u05EA]{3,20}$/.test(u);
+const userEmail=u=>u.includes('@')?u:'u'+[...u].map(ch=>{const cp=ch.codePointAt(0);return cp>=0x5D0&&cp<=0x5EA?'-'+(cp-0x5D0).toString(36):ch}).join('')+'@hitbodedut.app';
+const shownUser=e=>{const m=/^u([a-z0-9_\-]+)@hitbodedut\.app$/.exec(e||'');return m?m[1].replace(/-([0-9a-q])/g,(x,d)=>String.fromCodePoint(0x5D0+parseInt(d,36))):(e||'')};
 const LINK=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);const type=h.get('type')||q.get('type'),err=h.get('error_description')||q.get('error_description');return(type||err)?{type,err}:null}catch(e){return null}})();
 const sb=LIVE?window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!AND,flowType:'implicit',storageKey:'hitb-auth'}}):null;
 const clamp=(n,a,b)=>n==null||n===''||isNaN(+n)?null:Math.max(a,Math.min(b,Math.round(+n)));
@@ -387,7 +391,7 @@ async function loadAll(){
     prefs:{perWeek:r.goal_sessions_per_week??3,minutes:r.goal_minutes??10,note:r.goal_note||'',days:r.preferred_days||[],tod:r.preferred_time_of_day||'any',remind:r.reminder_enabled,rtime:(r.reminder_time||'07:30').slice(0,5),focus:r.monthly_focus||'',blur:r.quick_blur_enabled}})}
   else{await sb.from('user_preferences').insert({user_id:S.user.id})}
   S.enc=e.data.map(M.enc.from);S.prayers=pr.data.map(M.prayers.from);S.sessions=se.data.map(M.sessions.from);S.gifts=g.data.map(M.gifts.from);
-  if(!S.name&&S.user.user_metadata?.display_name)S.name=S.user.user_metadata.display_name;
+  if(!S.name)S.name=S.user.user_metadata?.display_name||shownUser(S.user.email);
   takeSnap();if(!r||(!r.display_name&&S.name))queueSync();
 }
 let syncT=null,syncing=false,again=false;
@@ -414,10 +418,10 @@ addEventListener('online',queueSync);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&LIVE&&S.user&&snap){clearTimeout(syncT);sync()}});
 
 const authErr=e=>{const m=String(e?.message||e||'');
-  if(/Invalid login credentials/i.test(m))return'המייל או הסיסמה לא נכונים.';
-  if(/already registered|already exists/i.test(m))return'המייל הזה כבר רשום. אפשר להיכנס, או לאפס סיסמה.';
+  if(/Invalid login credentials/i.test(m))return'שם המשתמש או הסיסמה לא נכונים.';
+  if(/already registered|already exists/i.test(m))return'שם המשתמש הזה כבר תפוס. אפשר לבחור שם אחר.';
   if(/Email not confirmed/i.test(m))return'המייל עוד לא אושר. שלחנו קוד חדש.';
-  if(/Password should|weak|at least/i.test(m))return'הסיסמה קצרה או פשוטה מדי. כדאי לפחות 8 תווים.';
+  if(/Password should|weak|at least/i.test(m))return'הסיסמה קצרה או פשוטה מדי. צריך לפחות 6 תווים.';
   if(/expired|invalid.*(otp|token)|Token has expired/i.test(m))return'הקוד לא נכון או שפג תוקפו. אפשר לבקש קוד חדש.';
   if(/security purposes|rate limit|too many/i.test(m))return'רגע… אפשר לנסות שוב בעוד דקה.';
   if(/fetch|network|Failed to/i.test(m))return'אין חיבור לאינטרנט כרגע.';
@@ -450,14 +454,14 @@ window.hitbBack=()=>{
 /* ════════════ מסכים ════════════ */
 const V={};
 V.loading=()=>`<div class="auth"><div class="orb"></div><p class="muted" style="text-align:center">רגע…</p></div>`;
-const pwField=(id,ph,auto)=>`<div class="pw"><input class="f" id="${id}" type="password" placeholder="${c(ph)}" aria-label="${c(ph)}" autocomplete="${auto}" required minlength="8"><button type="button" class="ib" data-act="showpw" data-id="${id}" aria-label="הצגת הסיסמה">${ic('eye')}</button></div>`;
+const pwField=(id,ph,auto)=>`<div class="pw"><input class="f" id="${id}" type="password" placeholder="${c(ph)}" aria-label="${c(ph)}" autocomplete="${auto}" required minlength="6"><button type="button" class="ib" data-act="showpw" data-id="${id}" aria-label="הצגת הסיסמה">${ic('eye')}</button></div>`;
 V.auth=()=>{const m=S.auth;let body='';
   if(m==='login'||m==='signup')body=`<div class="seg" role="tablist"><button role="tab" data-act="amode" data-id="login" aria-selected="${m==='login'}">${w('tab_login')}</button><button role="tab" data-act="amode" data-id="signup" aria-selected="${m==='signup'}">${w('tab_signup')}</button></div>
-   ${m==='login'?`<form class="stack" data-form="login" novalidate><input class="f" id="am" type="email" placeholder="${c('ph_mail')}" aria-label="${c('ph_mail')}" autocomplete="email" value="${esc(S.vmail)}">${pwField('ap','ph_pass','current-password')}
-     <p class="err" id="aerr"></p><button class="btn big">${w('login_btn')}</button><button type="button" class="skip" data-act="amode" data-id="forgot" style="width:100%">${w('forgot')}</button></form>`
-   :`<form class="stack" data-form="signup" novalidate><input class="f" id="an" placeholder="${c('ph_name')}" aria-label="${c('ph_name')}" autocomplete="given-name"><input class="f" id="am" type="email" placeholder="${c('ph_mail')}" aria-label="${c('ph_mail')}" autocomplete="email" value="${esc(S.vmail)}">
+   ${m==='login'?`<form class="stack" data-form="login" novalidate><input class="f" id="am" placeholder="${c('ph_user')}" aria-label="${c('ph_user')}" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(S.vmail)}">${pwField('ap','ph_pass','current-password')}
+     <p class="err" id="aerr"></p><button class="btn big">${w('login_btn')}</button><button type="button" class="skip" data-act="forgotinfo" style="width:100%">${w('forgot')}</button></form>`
+   :`<form class="stack" data-form="signup" novalidate><div><input class="f" id="am" placeholder="${c('ph_user')}" aria-label="${c('ph_user')}" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(S.vmail)}"><small class="muted">${w('user_hint')}</small></div>
      <div>${pwField('ap','ph_pass','new-password')}<div class="meter"><i id="pm"></i></div><small class="muted">${w('pass_hint')}</small></div>${pwField('ap2','ph_pass2','new-password')}
-     <p class="err" id="aerr"></p><button class="btn big">${w('signup_btn')}</button></form>`}`;
+     <p class="small muted" style="margin:0">${w('forgot_note')}</p><p class="err" id="aerr"></p><button class="btn big">${w('signup_btn')}</button></form>`}`;
   if(m==='forgot')body=`<form class="stack" data-form="forgot" novalidate>${w('fg_title',0,'h2')}<p class="muted" style="margin:0">${w('fg_sub')}</p><input class="f" id="am" type="email" placeholder="${c('ph_mail')}" aria-label="${c('ph_mail')}" autocomplete="email" value="${esc(S.vmail)}"><p class="err" id="aerr"></p><button class="btn big">${w('fg_btn')}</button><button type="button" class="skip" data-act="amode" data-id="login" style="width:100%">${w('back_login')}</button></form>`;
   if(m==='verify')body=`<form class="stack" data-form="verify" novalidate>${w('v_title',0,'h2')}<p class="muted" style="margin:0">${w('v_sub',{מייל:S.vmail})}</p><input class="f code" id="ac" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="קוד"><p class="err" id="aerr"></p><button class="btn big">${w('v_btn')}</button>
    <div class="row" style="justify-content:space-between"><button type="button" class="skip" data-act="resend">${w('v_resend')}</button><button type="button" class="skip" data-act="amode" data-id="login">${w('back_login')}</button></div></form>`;
@@ -467,7 +471,7 @@ V.auth=()=>{const m=S.auth;let body='';
   if(m==='newpass')body=`<form class="stack" data-form="newpass" novalidate>${w('np_title',0,'h2')}${pwField('ap','ph_pass','new-password')}${pwField('ap2','ph_pass2','new-password')}<p class="err" id="aerr"></p><button class="btn big">${w('np_btn')}</button></form>`;
   return `<section class="auth fade"><div class="top"><div class="orb" aria-hidden="true"></div>${w('auth_title',0,'h1')}${m==='login'||m==='signup'?w('auth_sub',0,'p'):''}</div>
    <div class="card stack">${body}</div><p class="small muted" style="text-align:center;margin:0">${ic('lock').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px"')} ${c('auth_priv')}</p>
-   ${LIVE?'':'<p class="small muted" style="text-align:center;margin:0">תצוגה מקדימה: כל פרטים יכניסו אותך, וכל קוד יתקבל.</p>'}</section>`};
+   ${LIVE?'':'<p class="small muted" style="text-align:center;margin:0">תצוגה מקדימה: כל שם משתמש וסיסמה יכניסו אותך.</p>'}</section>`};
 const setErr=t=>{const e=$('#aerr');if(e)e.textContent=t||''};
 
 V.home=()=>{
@@ -613,7 +617,7 @@ function treasure(s){tr={type:S.L.ttypes[0]||'',sid:s?.id||null,gift:/מתנה/.
 
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function settings(){openS(()=>`${w('se_title',0,'h2')}${S.user?.email?`<p class="small muted" style="margin:0 0 6px">${esc(S.user.email)}</p>`:''}
+function settings(){openS(()=>`${w('se_title',0,'h2')}${S.user?.email?`<p class="small muted" style="margin:0 0 6px">${c('ph_user')}: ${esc(shownUser(S.user.email))}</p>`:''}
   <div class="stack"><div><span class="lab">${w('se_theme')}</span><div class="themes">${THEMES.map(t=>`<button data-act="theme" data-id="${t.k}" aria-pressed="${S.theme===t.k}"><div class="pv" style="background:${t.c[0]}">${t.c.slice(1).map(x=>`<i style="background:${x}"></i>`).join('')}</div><span>${t.n}</span></button>`).join('')}</div></div>
   <div class="row"><div style="flex:1"><label class="lab" for="snm">${w('se_name')}</label><input class="f" id="snm" data-s="name" value="${esc(S.name)}" maxlength="40"></div>
   <div style="flex:1.3"><label class="lab" for="spn">${w('se_space')}</label><input class="f" id="spn" data-s="space" value="${esc(S.space)}" maxlength="60"></div></div>
@@ -695,6 +699,7 @@ const A={
  amode:id=>{S.auth=id;const m=$('#am');if(m&&m.value)S.vmail=m.value.trim();render()},
  showpw:id=>{const i=document.getElementById(id);if(i)i.type=i.type==='password'?'text':'password'},
  resend:async()=>{if(!LIVE)return toast('t_sent');const r=S.vmode==='recovery'?await sb.auth.resetPasswordForEmail(S.vmail,SITE?{redirectTo:SITE}:{}):await sb.auth.resend({type:'signup',email:S.vmail,options:SITE?{emailRedirectTo:SITE}:{}});if(r.error)setErr(authErr(r.error));else toast('t_sent')},
+ forgotinfo:()=>setErr(c('forgot_note')),
  demook:()=>{if(S.vmode==='recovery'){S.auth='newpass';render()}else enter({id:'demo',email:S.vmail})},
  okgo:async()=>{const{data}=await sb.auth.getSession();if(data?.session?.user)enter(data.session.user);else{S.auth='login';render()}},
  editmode:()=>{S.edit=!S.edit;render();toast(S.edit?'מצב עריכה פעיל':'t_saved')},
@@ -751,18 +756,20 @@ const A={
 const val=(f,s)=>f.querySelector(s)?.value.trim()??'';
 const busy=(f,on)=>{const b=f.querySelector('button:not([type=button])');if(b)b.disabled=on};
 const F={
- login:async f=>{const email=val(f,'#am'),pw=f.querySelector('#ap').value;S.vmail=email;if(!email||!pw)return setErr('צריך מייל וסיסמה.');
+ login:async f=>{const u=normUser(val(f,'#am')),pw=f.querySelector('#ap').value;S.vmail=u;if(!u||!pw)return setErr('צריך שם משתמש וסיסמה.');const email=userEmail(u);
    if(!LIVE)return enter({id:'demo',email});busy(f,true);
    const{data,error}=await sb.auth.signInWithPassword({email,password:pw});busy(f,false);
    if(error){if(/not confirmed/i.test(error.message)){await sb.auth.resend({type:'signup',email,options:SITE?{emailRedirectTo:SITE}:{}}).catch(()=>{});S.vmode='signup';S.auth='checkmail';render();return}return setErr(authErr(error))}
    enter(data.user)},
- signup:async f=>{const name=val(f,'#an'),email=val(f,'#am'),p1=f.querySelector('#ap').value,p2=f.querySelector('#ap2').value;S.vmail=email;
-   if(!email)return setErr('צריך כתובת מייל.');if(p1.length<8)return setErr('הסיסמה צריכה לפחות 8 תווים.');if(p1!==p2)return setErr('שתי הסיסמאות לא זהות.');
-   if(!LIVE){S.name=name;S.vmode='signup';S.auth='checkmail';return render()}
-   busy(f,true);const{data,error}=await sb.auth.signUp({email,password:p1,options:Object.assign({data:{display_name:name}},SITE?{emailRedirectTo:SITE}:{})});busy(f,false);
+ signup:async f=>{const u=normUser(val(f,'#am')),p1=f.querySelector('#ap').value,p2=f.querySelector('#ap2').value;S.vmail=u;
+   if(!validUser(u))return setErr('שם המשתמש צריך 3 עד 20 תווים: אותיות בעברית או באנגלית, מספרים או _.');if(p1.length<6)return setErr('הסיסמה צריכה לפחות 6 תווים.');if(p1!==p2)return setErr('שתי הסיסמאות לא זהות.');
+   const name=u,email=userEmail(u);
+   if(!LIVE){S.name=name;return enter({id:'demo',email})}
+   busy(f,true);const{data,error}=await sb.auth.signUp({email,password:p1,options:{data:{display_name:name}}});busy(f,false);
    if(error)return setErr(authErr(error));
    if(data.session)return enter(data.user);
    if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)return setErr(authErr('already registered'));
+   const li=await sb.auth.signInWithPassword({email,password:p1});if(li.data?.session)return enter(li.data.user);
    S.vmode='signup';S.auth='checkmail';render()},
  forgot:async f=>{const email=val(f,'#am');S.vmail=email;if(!email)return setErr('צריך כתובת מייל.');
    if(LIVE){busy(f,true);const{error}=await sb.auth.resetPasswordForEmail(email,SITE?{redirectTo:SITE}:{});busy(f,false);if(error)return setErr(authErr(error))}
@@ -775,11 +782,11 @@ const F={
    busy(f,false);if(r.error)return setErr(authErr(r.error));
    if(S.vmode==='recovery'){S.auth='newpass';return render()}
    enter(r.data.user)},
- newpass:async f=>{const p1=f.querySelector('#ap').value,p2=f.querySelector('#ap2').value;if(p1.length<8)return setErr('הסיסמה צריכה לפחות 8 תווים.');if(p1!==p2)return setErr('שתי הסיסמאות לא זהות.');
+ newpass:async f=>{const p1=f.querySelector('#ap').value,p2=f.querySelector('#ap2').value;if(p1.length<6)return setErr('הסיסמה צריכה לפחות 6 תווים.');if(p1!==p2)return setErr('שתי הסיסמאות לא זהות.');
    if(!LIVE){toast('t_pass');return enter({id:'demo',email:S.vmail})}
    busy(f,true);const{data,error}=await sb.auth.updateUser({password:p1});busy(f,false);if(error)return setErr(authErr(error));toast(AND?'t_pass':'np_done');enter(data.user)},
  chpass:async f=>{const p1=f.querySelector('#cp1').value,p2=f.querySelector('#cp2').value,e=$('#cperr');
-   if(p1.length<8){e.textContent='הסיסמה צריכה לפחות 8 תווים.';return}if(p1!==p2){e.textContent='שתי הסיסמאות לא זהות.';return}
+   if(p1.length<6){e.textContent='הסיסמה צריכה לפחות 6 תווים.';return}if(p1!==p2){e.textContent='שתי הסיסמאות לא זהות.';return}
    if(LIVE){busy(f,true);const{error}=await sb.auth.updateUser({password:p1});busy(f,false);if(error){e.textContent=authErr(error);return}}
    f.reset();e.textContent='';toast('t_pass')},
  treasure:f=>{const n=val(f,'#tn');if(!n){closeAll();return}
