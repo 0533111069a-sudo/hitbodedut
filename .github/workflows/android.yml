@@ -1,0 +1,72 @@
+name: בניית אפליקציית אנדרואיד
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: בניית קובץ האפליקציה (web/index.html)
+        run: python3 tools/build.py
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: מפתח חתימה
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "signed=yes" >> "$GITHUB_ENV"
+          else
+            echo "::warning::אין מפתח חתימה בסודות המאגר. נבנה APK לבדיקה בלבד (לא לחנות, ועדכונים לא יותקנו מעליו)."
+          fi
+
+      - name: בנייה
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease bundleRelease
+
+      - name: שמות קבצים
+        id: out
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('config.json'))['versionName'])")
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/hitbodedut-$V.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/hitbodedut-$V.aab"
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitbodedut-${{ steps.out.outputs.v }}
+          path: dist/*
+
+      - name: פרסום להורדה (Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.out.outputs.v }}-${{ github.run_number }}
+          name: ההתבודדות שלי ${{ steps.out.outputs.v }} (בנייה ${{ github.run_number }})
+          body: |
+            קובץ להתקנה בטלפון: hitbodedut-${{ steps.out.outputs.v }}.apk
+            קובץ ל-Google Play: hitbodedut-${{ steps.out.outputs.v }}.aab
+            ${{ env.signed == 'yes' && 'חתום במפתח הקבוע.' || 'לבדיקה בלבד: לא חתום במפתח הקבוע.' }}
+          files: dist/*

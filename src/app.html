@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-app="morning_field">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ההתבודדות שלי</title>
+<meta name="claude:search" content="אפליקציית התבודדות ורוגע בעברית עם אזור אישי פרטי לכל משתמש: הרשמה וכניסה בסיסמה, טיימר עם עיגול נושם וכרטיסיות תפילה, קופסת אוצרות, גינת מתנות חודשית וסטודיו אישי שבו כל ניסוח ורשימה ניתנים לשינוי. שלוש ערכות נושא רכות. דומה לאפליקציות מדיטציה ויומן הודיה.">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ההתבודדות">
+<!--PWA_LINKS-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+[data-app=morning_field]{--bg:#F6F1E7;--card:#FFFDF8;--ink:#2F3A2F;--soft:#5F6B5E;--pri:#5E7D61;--on:#FFFDF8;--acc:#C9B37E;--tint:#E4E9DC;--line:#E3DCCD;--leaf:#8DAA8A;--err:#A4462F}
+[data-app=warm_sunset]{--bg:#F8EDE3;--card:#FFF8F2;--ink:#3D2A22;--soft:#77594B;--pri:#B05A3C;--on:#FFF8F2;--acc:#D9A441;--tint:#F0D9C8;--line:#ECD9C9;--leaf:#C98B6B;--err:#9C3A2A}
+[data-app=quiet_night]{color-scheme:dark;--bg:#141B2D;--card:#1E2740;--ink:#E8EAF2;--soft:#A9B1C9;--pri:#8FA8D9;--on:#141B2D;--acc:#E7C97A;--tint:#2A3552;--line:#2C3654;--leaf:#8FA8D9;--err:#F0A38F}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,system-ui,sans-serif;overflow-x:clip;transition:background .6s,color .6s;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.serif{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:500;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pbar{position:sticky;top:0;z-index:30;width:100%;background:var(--bg);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));font-size:13px;color:var(--soft);border-bottom:1px solid var(--line)}
+.pbar .mid{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center}
+.pbar b{font-weight:500;color:var(--ink)}
+.sw{display:flex;gap:8px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
+.app{position:relative;width:100%;max-width:520px;flex:1;display:flex;flex-direction:column;padding:0 18px 150px}
+.eye,.pen{flex:none;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;color:var(--soft)}
+.eye{width:44px}
+.pen{padding:0 14px;font-size:14px}
+.pen[aria-pressed=true]{background:var(--acc);color:#2b2414;border-color:var(--acc)}
+@media(max-width:400px){.pen span{display:none}.pen{width:44px;padding:0}}
+</style>
+<div class="stage">
+  <div class="pbar" id="pbar">
+    <button class="eye" id="eye" title="טשטוש מהיר (Esc)" aria-label="טשטוש מהיר"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <span class="mid" id="mid"></span>
+    <button class="pen" id="pen" data-act="editmode" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>עריכת מילים</span></button>
+  </div>
+  <div class="app"><main id="view"><div style="min-height:70vh;display:grid;place-items:center;color:#5F6B5E">רגע…</div></main></div>
+</div>
+
+<style>
+nav.tabs{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:min(420px,calc(100% - 28px));display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px;box-shadow:0 10px 30px -12px rgba(0,0,0,.18);z-index:20}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:8px 4px;border-radius:22px;font-size:13px;color:var(--soft);min-height:52px}
+nav.tabs button[aria-current=page]{background:var(--tint);color:var(--ink)}
+#blur{position:fixed;inset:0;z-index:100;display:none;place-items:center;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);background:color-mix(in srgb,var(--bg) 70%,transparent);cursor:pointer;text-align:center}
+#blur.on{display:grid}
+#blur p{font-family:"Frank Ruhl Libre",serif;font-size:28px;margin:0}
+#blur small{color:var(--soft)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ebar{position:fixed;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 72px);inset-inline:0;margin:auto;width:min(460px,calc(100% - 28px));display:flex;gap:10px;align-items:center;background:var(--acc);color:#2b2414;border-radius:20px;padding:10px 14px;font-size:14px;z-index:21;box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
+.ebar span{flex:1}
+.ebar button{border:0;background:#2b2414;color:#fff;border-radius:99px;padding:8px 16px;min-height:40px}
+.editing [data-c]{outline:1.5px dashed var(--acc);outline-offset:3px;border-radius:6px;cursor:text}
+.editing [data-c]:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.hid{opacity:.5;font-style:italic}
+</style>
+<nav class="tabs" id="nav" hidden></nav>
+<div class="ebar" id="ebar" hidden><span>מצב עריכה: כל טקסט עם קו מקווקו ניתן לשינוי בלחיצה. ברשימות מופיעים ✕ להסרה ו־+ להוספה.</span><button data-act="editmode">סיום</button></div>
+<div id="blur" role="button" aria-label="חזרה"></div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 20px}
+.btn{border:0;border-radius:999px;padding:12px 22px;min-height:46px;background:var(--pri);color:var(--on);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .3s,opacity .3s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.soft{background:var(--tint);color:var(--ink)}
+.btn.warn{background:var(--err);color:#fff}
+.btn.big{width:100%;font-size:19px;min-height:60px}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.chip.add{border-style:dashed;color:var(--soft);background:transparent}
+.ec{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding-inline-start:4px}
+.ec .chip{border:0;background:none;padding-inline-end:6px}
+.x{border:0;background:var(--tint);width:30px;height:30px;border-radius:50%;margin-inline-end:6px;display:grid;place-items:center;color:var(--soft);font-size:14px;flex:none}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+input.f,textarea.f,select.f{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 14px;min-height:46px}
+textarea.f{resize:vertical;min-height:80px}
+.ib{border:0;background:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--soft);flex:none}
+.ib:hover{background:var(--tint)}
+.ib.on{color:var(--acc)}
+.ib.on svg{fill:currentColor}
+.row{display:flex;gap:10px;align-items:center}
+.stack>*+*{margin-top:14px}
+.fade{animation:fade .6s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.toggle{position:relative;width:52px;height:30px;border-radius:99px;border:0;background:var(--line);flex:none;transition:background .3s}
+.toggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:var(--card);transition:inset-inline-start .3s}
+.toggle[aria-pressed=true]{background:var(--pri)}
+.toggle[aria-pressed=true]::after{inset-inline-start:25px}
+.lab{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.skip{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;min-height:44px}
+.err{color:var(--err);font-size:14px;margin:0;min-height:1.2em}
+</style>
+
+<style>
+.auth{min-height:calc(100vh - 70px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px 0 30px}
+.auth .top{text-align:center}
+.orb{width:min(46vw,190px);aspect-ratio:1;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--acc),color-mix(in srgb,var(--pri) 70%,var(--bg)) 55%,transparent 72%);animation:breathe 10s ease-in-out infinite;opacity:.85}
+@keyframes breathe{0%,100%{transform:scale(.78)}40%{transform:scale(1)}}
+.auth h1{font-size:42px}
+.auth .top p{margin:8px auto 0;max-width:34ch}
+.seg{display:flex;background:var(--tint);border-radius:99px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:99px;min-height:42px;color:var(--soft)}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.2)}
+.pw{position:relative}
+.pw .ib{position:absolute;inset-inline-end:2px;top:1px}
+.pw input{padding-inline-end:48px}
+.meter{height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+.code{letter-spacing:.5em;text-align:center;font-size:24px!important;direction:ltr}
+.hd{padding:22px 0 0}
+.greet{font-size:44px;margin-top:6px}
+.quote{position:relative;padding:26px 24px 16px;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--tint) 60%,var(--card)));overflow:hidden}
+.quote::before{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--acc);opacity:.18}
+.quote p{font-family:"Frank Ruhl Libre",serif;font-size:25px;line-height:1.35;margin:0 0 10px;position:relative}
+.focus{display:flex;gap:10px;align-items:center;font-size:15px}
+.focus i{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.hchips{display:flex;gap:8px;flex-wrap:wrap}
+.hchip{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;font-size:14px}
+.hchip>button:first-child{border:0;background:none;padding:6px 14px;min-height:38px}
+.hchip .x{width:26px;height:26px;font-size:12px}
+.hchip.add{border-style:dashed;color:var(--soft);background:none;padding:6px 14px;min-height:38px}
+.fab{position:fixed;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);inset-inline-end:max(18px,calc(50% - 242px));width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);color:#2b2414;display:grid;place-items:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.35);z-index:15}
+.fab svg{width:26px;height:26px}
+.editing .fab{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 146px)}
+.sync{font-size:12px;color:var(--soft);text-align:center;margin:0}
+</style>
+
+<style>
+.timer{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(50px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 38%,color-mix(in srgb,var(--acc) 22%,var(--bg)),var(--bg) 70%);animation:fade .8s ease both}
+.breath{position:relative;width:min(70vw,300px);aspect-ratio:1;display:grid;place-items:center}
+.breath .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent),color-mix(in srgb,var(--pri) 35%,transparent) 60%,transparent 71%);animation:breathe 10s ease-in-out infinite}
+.breath .ring.b{inset:12%;border:1px solid color-mix(in srgb,var(--pri) 40%,transparent);background:none;animation-delay:-.4s}
+.breath.paused .ring{animation-play-state:paused}
+.breath>div:last-child{position:relative;text-align:center}
+#clock{font-size:42px;font-family:"Frank Ruhl Libre",serif;font-variant-numeric:tabular-nums}
+#bl{color:var(--soft);font-size:15px}
+.pc{width:100%;max-width:520px}
+.pc .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;padding:4px 2px}
+.pc .track::-webkit-scrollbar{display:none}
+.pc .slide{flex:0 0 100%;scroll-snap-align:center;text-align:center;padding:18px 22px;background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--line);border-radius:24px}
+.pc .slide h3{font-size:22px}
+.pc .slide small{color:var(--soft)}
+.pc .slide.enc h3{font-style:italic}
+.pcn{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:6px;color:var(--soft);font-size:13px}
+.tctl{display:flex;gap:12px;align-items:center;justify-content:center}
+</style>
+
+<style>
+.sheetw{position:fixed;inset:0;z-index:60;background:rgba(10,12,20,.35);display:none;align-items:flex-end;justify-content:center}
+.sheetw.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:14px 22px max(26px,env(safe-area-inset-bottom));animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+.sheet h2{font-size:28px;margin-bottom:6px}
+.sheet h3{font-size:19px;margin:18px 0 8px}
+#toast{position:fixed;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 86px);inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:15px;z-index:110;opacity:0;transform:translateY(10px);transition:.4s;pointer-events:none;text-align:center}
+#toast.on{opacity:1;transform:none}
+.cele{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.cele span{position:absolute;bottom:-30px;width:16px;height:22px;border-radius:0 100% 0 100%;background:var(--acc);animation:rise 1.8s ease-out forwards}
+.cele span:nth-child(3n){background:var(--leaf)}
+.cele span:nth-child(4n){background:var(--pri);border-radius:50%;width:10px;height:10px}
+@keyframes rise{to{transform:translate(var(--x),-80vh) rotate(var(--r));opacity:0}}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{border-bottom:1px solid var(--line)}
+.wl button{width:100%;text-align:start;background:none;border:0;padding:10px 2px;min-height:48px;display:flex;gap:10px;align-items:center}
+.wl button span{flex:1}
+.wl em{font-style:normal;font-size:12px;color:var(--pri);background:var(--tint);border-radius:99px;padding:1px 8px}
+.wg{font-size:13px;color:var(--soft);margin:18px 0 4px}
+.orig{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--soft)}
+.setrow{width:100%;display:flex;align-items:center;gap:12px;text-align:start;background:var(--bg);border:0;border-radius:18px;padding:12px 16px;min-height:60px}
+.setrow span{flex:1;display:flex;flex-direction:column}
+.setrow small{color:var(--soft)}
+</style>
+<div class="sheetw" id="sw2"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<div class="cele" id="cele"></div>
+
+<style>
+.gh{padding-top:22px}
+.gsum{font-size:28px;margin:6px 0 4px}
+.mnav{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal .wd{font-size:13px;color:var(--soft)}
+.day{aspect-ratio:1;border-radius:16px;border:0;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--soft);padding:2px;position:relative}
+.day svg{width:56%;height:56%;margin-top:6px}
+.day.has{background:color-mix(in srgb,var(--tint) 70%,var(--card))}
+.day.today{outline:1.5px solid var(--acc)}
+.day[aria-pressed=true]{background:var(--tint);outline:2px solid var(--pri)}
+.day b{position:absolute;top:2px;inset-inline-start:7px;font-weight:400;font-size:11px}
+.ilist{list-style:none;margin:0;padding:0}
+.ilist li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.ilist li small{color:var(--soft);flex:none;width:4.8em}
+.ilist li span{flex:1}
+.stabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px -18px 18px;padding:0 18px}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;border:0;border-radius:99px;padding:10px 16px;min-height:44px;background:transparent;color:var(--soft);font-size:15px}
+.stabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.item{display:flex;gap:6px;align-items:flex-start}
+.item .body{flex:1}
+.item p{margin:0}
+.item .serif{font-size:20px;line-height:1.35}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:96px}
+.place{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.place button{font-size:13px;border:1px solid var(--line);background:none;border-radius:99px;padding:4px 12px;min-height:34px;color:var(--soft)}
+.place button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:transparent}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--tint);color:var(--ink);margin-inline-end:6px}
+.off{opacity:.6}
+.answer{margin-top:12px;width:100%;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:16px;padding:10px;min-height:46px;font-weight:500}
+.saved{font-size:13px;color:var(--pri);opacity:0;transition:opacity .4s}
+.saved.on{opacity:1}
+.memory{text-align:center;padding:28px 22px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--acc) 30%,var(--card)),var(--card) 70%)}
+.memory h3{font-size:26px;margin:8px 0}
+.gift{display:flex;gap:14px}
+.gift .gi{width:44px;height:44px;border-radius:14px;background:var(--tint);display:grid;place-items:center;color:var(--pri);flex:none}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.themes button{border:2px solid var(--line);border-radius:20px;padding:0;overflow:hidden;background:none;text-align:center;font-size:14px}
+.themes button[aria-pressed=true]{border-color:var(--pri)}
+.themes .pv{height:84px;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:10px}
+.themes .pv i{width:18px;height:18px;border-radius:50%}
+.themes span{display:block;padding:8px 4px}
+details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:44px;display:flex;align-items:center}
+.irow{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.irow span{flex:1}
+</style>
+
+<!--SUPABASE_LIB-->
+<script>
+/* חיבור ל-Supabase. ריק = מצב תצוגה מקדימה (הכול נשמר רק בדפדפן הזה, עם נתוני דוגמה) */
+window.HITB_CONFIG = window.HITB_CONFIG || { url: '', anonKey: '' };
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.HITB_CONFIG||{};
+const LIVE=!!(CFG.url&&CFG.anonKey&&window.supabase&&window.supabase.createClient);
+const AND=window.Android||null;
+const P={star:'<path d="M12 3l2.8 6 6.2.5-4.8 4.1 1.6 6.4-5.8-3.4-5.8 3.4 1.6-6.4L3 9.5 9.2 9z"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pause:'<path d="M9 6v12M15 6v12"/>',play:'<path d="M8 5l11 7-11 7z"/>',gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',redo:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>',next:'<path d="M15 6l-6 6 6 6"/>',prev:'<path d="M9 6l6 6-6 6"/>',spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',leaf:'<path d="M5 19C5 10 11 5 20 5c0 9-5 14-14 14M5 19l7-7"/>',studio:'<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',words:'<path d="M4 6h16M4 12h10M4 18h7"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+const LEAF='<svg viewBox="0 0 24 24"><path d="M5 19C5 10 11 5 20 5c0 9-5 14-15 14z" fill="var(--leaf)"/><path d="M5 19l8-8" stroke="var(--card)" stroke-width="1.2"/></svg>';
+const FLOWER='<svg viewBox="0 0 24 24"><g fill="var(--acc)"><circle cx="12" cy="6.5" r="3.6"/><circle cx="17.2" cy="10.3" r="3.6"/><circle cx="15.2" cy="16.4" r="3.6"/><circle cx="8.8" cy="16.4" r="3.6"/><circle cx="6.8" cy="10.3" r="3.6"/></g><circle cx="12" cy="12" r="2.8" fill="var(--pri)"/></svg>';
+const mini=s=>s.replace('<svg','<svg style="width:18px;height:18px;vertical-align:-3px"');
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>parse(s).toLocaleDateString('he-IL',{day:'numeric',month:'long'});
+const relT=s=>{const n=Math.round((parse(ymd(new Date()))-parse(s))/864e5);if(n<1)return'היום';if(n<14)return`לפני ${n} ימים`;if(n<60)return`לפני ${Math.round(n/7)} שבועות`;if(n<365)return`לפני ${Math.round(n/30)} חודשים`;return'לפני יותר משנה'};
+const nid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+
+/* ── כל הניסוחים באפליקציה: ברירות מחדל, לפי קבוצות ── */
+const G=[
+ ['כניסה והרשמה',{auth_title:'ההתבודדות שלי',auth_sub:'פינה שקטה משלך, בקצב שלך. בלי ציונים, בלי לחץ — רק זמן לדבר מהלב.',tab_login:'כניסה',tab_signup:'הרשמה',ph_name:'השם שלי',ph_mail:'כתובת מייל',ph_pass:'סיסמה',ph_pass2:'אימות סיסמה',pass_hint:'לפחות 8 תווים',login_btn:'להיכנס',signup_btn:'ליצור את המרחב שלי',forgot:'שכחתי סיסמה',fg_title:'איפוס סיסמה',fg_sub:'נשלח קוד למייל שלך, ואיתו בוחרים סיסמה חדשה.',fg_btn:'לשלוח לי קוד',v_title:'בדיקת המייל',v_sub:'שלחנו קוד אל {מייל}. מקלידים אותו כאן:',v_btn:'אישור',v_resend:'לשלוח קוד חדש',cm_title:'בדיקת המייל',cm_signup:'שלחנו קישור אל {מייל}. לוחצים עליו כדי לאשר את החשבון, ואז חוזרים לכאן ונכנסים עם המייל והסיסמה.',cm_recovery:'שלחנו קישור לאיפוס אל {מייל}. לוחצים עליו ובוחרים סיסמה חדשה, ואז חוזרים לכאן ונכנסים איתה.',cm_spam:'לא הגיע תוך כמה דקות? כדאי לבדוק גם בתיקיית הספאם או קידומי מכירות.',cm_resend:'לשלוח את הקישור שוב',ok_title:'החשבון אושר',ok_sub:'אפשר לחזור לאפליקציה בטלפון ולהיכנס עם המייל והסיסמה, או להמשיך מכאן.',ok_btn:'להמשיך כאן',link_bad:'הקישור כבר נוצל או שפג תוקפו. אפשר לבקש קישור חדש.',np_done:'הסיסמה עודכנה. אפשר להיכנס איתה גם באפליקציה בטלפון.',np_title:'סיסמה חדשה',np_btn:'לשמור את הסיסמה',back_login:'חזרה לכניסה',auth_priv:'כל מה שנכתב כאן פרטי לגמרי ונשמר רק בחשבון שלך.'}],
+ ['מסך הבית',{g_morning:'בוקר טוב',g_noon:'צהריים טובים',g_evening:'ערב טוב',g_night:'לילה שקט',enc_empty:'כאן יופיעו המילים שמרימות אותך',enc_empty_s:'אפשר להוסיף אותן בסטודיו, בבנק העידוד.',focus_lbl:'המוקד שלי החודש:',dur_title:'כמה זמן נותנים לעצמנו היום?',dur_min:'{דקות} דקות',dur_open:'פתוח, בלי שעון',start:'להתחיל',heart_lbl:'בלב שלי עכשיו · יופיעו בזמן השקט',heart_add:'להוסיף',nav_home:'הפינה שלי',nav_garden:'הגינה',nav_studio:'הסטודיו'}],
+ ['טיימר',{br_in:'שאיפה…',br_out:'נשיפה…',paused:'בהשהיה',pause:'השהיה',resume:'להמשיך',done:'סיימתי',timer_empty:'אין כרגע נושאים מסומנים ״בלב״. פשוט להיות כאן זה מספיק.'}],
+ ['קופסת האוצרות',{tr_title:'הוספה לקופסת האוצרות',tr_after:'{דקות} דקות של שקט. איזה יופי.',tr_quick:'רגע קטן ששווה לשמור.',tr_ask:'רוצה לרשום משהו בשורה אחת?',ph_tr:'שורה אחת, מהלב',tr_gift:'להוסיף גם לתיבת המתנות',tr_save:'לשמור',tr_skip:'אולי בפעם אחרת'}],
+ ['הגינה',{gd_kick:'הגינה שלי',gd_sum:'החודש אספת {רגעים} רגעי שקט ו־{מתנות} מתנות',gd_sub:'כל עלה כאן הוא רגע שבחרת בו בעצמך.',gd_empty:'הגינה מחכה בסבלנות. כל רגע קטן ינביט כאן משהו.',gd_legend:'עלה — רגע של שקט · פרח — מתנה שקיבלתי',gd_dayempty:'יום שקט מסוג אחר. גם זה בסדר.',gd_min:'{דקות} דקות של שקט',gd_quick:'רגע קטן',gd_addday:'להוסיף ליום הזה',gd_notes:'מה עלה בי החודש',gd_addnote:'להוסיף תובנה'}],
+ ['הסטודיו',{st_title:'הסטודיו הפנימי',tab_goals:'המטרות והקצב',tab_enc:'בנק העידוד',tab_heart:'לוח הלב',tab_gifts:'המתנות שלי'}],
+ ['המטרות והקצב',{go_sub:'אין כאן ציונים. רק כיוון.',go_h1:'היעד האישי שלי',go_pw:'פעמים בשבוע',go_pm:'דקות בכל פעם',go_note:'או במילים שלי',ph_goal:'למשל: כל בוקר 10 דקות',go_h2:'מתי נוח לי',tod_morning:'בוקר',tod_noon:'צהריים',tod_evening:'ערב',tod_night:'לילה',tod_any:'מתי שמתאים',go_remind:'תזכורת עדינה',go_remind_s:'בימים שסימנת למעלה, או בכל יום אם לא סומן אף יום.',go_h3:'המוקד שלי לחודש הקרוב',ph_focus:'מה הייתי רוצה להכניס לחיים?'}],
+ ['בנק העידוד',{en_lbl:'משפט שמרים אותי',ph_enc:'פסוק, ציטוט, או מילים טובות שלי',ph_src:'מקור (לא חובה)',en_add:'להוסיף לבנק',insp_btn:'קבל השראה',pl_home:'במסך הפתיחה',pl_timer:'בזמן הטיימר',pl_daily:'כרטיסיית חיזוק יומית',en_none:'הבנק עוד ריק. אפשר להתחיל מ״קבל השראה״.',insp_title:'קצת השראה',insp_sub:'משפטים רכים לאמץ — או לדלג, בלי להתנצל.',adopt:'לאמץ',insp_done:'עברת על כל המשפטים. הבנק שלך מחכה למילים שלך.'}],
+ ['לוח הלב',{ph_heart:'על מה הלב שלי רוצה לדבר?',ph_det:'פירוט אישי (לא חובה)',he_add:'להוסיף ללוח הלב',in_heart:'כרגע בלב',answer:'התגשם / קיבלתי מתנה!',release:'שחררתי את זה',released:'שחררתי',unrelease:'להחזיר ללוח',all:'הכל',he_none:'אין כאן נושאים בסינון הזה.',ans_title:'איזו מתנה',ans_sub:'״{תפילה}״ עובר לתיבת המתנות.',ph_ans:'מה קיבלת? איך זה קרה? (לא חובה)',ans_save:'לשמור בתיבת המתנות',ans_later:'לא עכשיו'}],
+ ['המתנות שלי',{mem_btn:'הזכר לי מתנה מהעבר',mem_more:'עוד אחת',ph_gift:'מתנה, תשובה, או נס קטן שקרה לי',gi_save:'לשמור בתיבה',from_heart:'מתוך לוח הלב:',gi_none:'התיבה מחכה למתנה הראשונה שלך.'}],
+ ['הודעות קטנות',{t_tr:'נשמר. רגע טוב נאסף.',t_enc:'נוסף לבנק העידוד',t_prayer:'נוסף ללוח הלב',t_gift:'נשמר בתיבה',t_ans:'איזו מתנה. היא מחכה לך בתיבת המתנות.',t_release:'שוחרר בעדינות. אפשר תמיד להחזיר.',t_del:'נמחק',t_saved:'נשמר',t_err:'לא הצלחנו לשמור כרגע. ננסה שוב כשיחזור החיבור.',t_pass:'הסיסמה עודכנה',t_sent:'שלחנו שוב למייל'}],
+ ['התראות וווידג׳ט',{rem_title:'רגע של שקט מחכה לך',rem_body:'כמה דקות רק בשבילך, מתי שמתאים.',wid_title:'משפט לחיזוק'}],
+ ['הרשימות',{ls_durations:'משכי זמן לטיימר',ls_tags:'תגיות ללוח הלב ולמתנות',ls_cats:'סוגי משפטי עידוד',ls_ttypes:'סוגי רישום בקופסת האוצרות',ls_focus:'הצעות למוקד החודשי',ls_insp:'משפטי ״קבל השראה״',ls_add:'הוספה'}],
+ ['פרטיות והגדרות',{bl_title:'רגע של פרטיות',bl_sub:'לחיצה או Esc כדי לחזור',se_title:'ההגדרות שלי',se_theme:'ערכת נושא',se_name:'השם שלי',se_space:'שם המרחב שלי',se_blur:'כפתור טשטוש מהיר',se_words:'המילים שלי',se_words_s:'לשנות כל ניסוח באפליקציה',se_lists:'הרשימות שלי',se_lists_s:'משכי זמן, תגיות, סוגים והצעות',se_pass:'החלפת סיסמה',se_pass_btn:'לעדכן את הסיסמה',se_install:'להתקין במסך הבית',se_install_ios:'באייפון: פותחים ב-Safari, לוחצים על כפתור השיתוף ובוחרים ״הוספה למסך הבית״.',logout:'התנתקות',se_del:'מחיקת החשבון וכל התוכן',se_del_q:'בטוח? כל התפילות, המתנות והרגעים יימחקו לתמיד, ואי אפשר לשחזר אותם.',se_del_yes:'כן, למחוק הכול',se_del_no:'לא, להשאיר'}]
+];
+const DEF=Object.assign({},...G.map(g=>g[1]));
+const LISTS=['durations','tags','cats','ttypes','focus','insp'];
+const DEFL={durations:[5,10,20,45,60,0],tags:['משפחה','פרנסה','בריאות','שלווה','צמיחה','הודיה'],cats:['אישי','פסוק','ציטוט','מילים טובות'],ttypes:['תובנה שעלתה לי','תודה קטנה','מתנה שקיבלתי היום'],focus:['יותר רוגע ושמחה','הכרת תודה','סבלנות','חיבור'],
+ insp:['מותר להתחיל בדיוק מהמקום שבו אני עכשיו.','גם כמה דקות של שקט הן מתנה אמיתית.','לא צריך מילים מושלמות — מספיק לדבר מהלב.','כל יום הוא התחלה חדשה, בלי חשבונות מאתמול.','יש בי יותר כוח ממה שנראה לי כרגע.','אפשר לנשום, להאט, ולחזור לעצמי.','דברים טובים צומחים בשקט, גם כשעוד לא רואים אותם.','בדרך הזאת אני לא לבד.','תודה קטנה יכולה להאיר יום שלם.','מה שחשוב לי באמת — יש לו מקום כאן.']};
+const THEMES=[{k:'morning_field',n:'שדה של בוקר',c:['#F6F1E7','#5E7D61','#C9B37E']},{k:'warm_sunset',n:'שקיעה חמה',c:['#F8EDE3','#B05A3C','#D9A441']},{k:'quiet_night',n:'לילה שקט',c:['#141B2D','#8FA8D9','#E7C97A']}];
+const DAYS=['א','ב','ג','ד','ה','ו','ש'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* מצב התחלתי: חשבון חדש מתחיל ריק; תצוגה מקדימה מתחילה עם נתוני דוגמה */
+const blank=()=>({theme:'morning_field',space:'הפינה השקטה שלי',name:'',dur:10,copy:{},L:clone(DEFL),
+ prefs:{perWeek:3,minutes:10,note:'',days:[],tod:'any',remind:false,rtime:'07:30',focus:'',blur:true},enc:[],prayers:[],gifts:[],sessions:[]});
+const sample=()=>Object.assign(blank(),{prefs:{perWeek:3,minutes:15,note:'כל בוקר 10 דקות',days:[0,2,4],tod:'morning',remind:false,rtime:'07:30',focus:'יותר רוגע ושמחה',blur:true},
+ enc:[{id:'e1',t:'גם כמה דקות של שקט הן מתנה אמיתית.',src:'',cat:'מילים טובות',fav:true,act:true,home:true,timer:true,daily:false},
+  {id:'e2',t:'קרוב ה׳ לכל קוראיו, לכל אשר יקראוהו באמת.',src:'תהלים קמה, יח',cat:'פסוק',fav:true,act:true,home:true,timer:true,daily:true},
+  {id:'e3',t:'כל חזרה לכאן היא צעד קטן של אהבה.',src:'',cat:'אישי',fav:false,act:true,home:true,timer:false,daily:true},
+  {id:'e4',t:'מה שחשוב לי באמת — יש לו מקום כאן.',src:'',cat:'מילים טובות',fav:false,act:true,home:false,timer:true,daily:false}],
+ prayers:[{id:'p1',title:'בריאות שלמה לסבתא רחל',details:'שתחזור לטייל בשכונה כמו פעם',tag:'בריאות',heart:true,status:'active'},
+  {id:'p2',title:'שלום בית ורוגע בבית',details:'',tag:'משפחה',heart:true,status:'active'},
+  {id:'p3',title:'למצוא עבודה שמשמחת אותי',details:'משהו עם אנשים, קרוב לבית',tag:'פרנסה',heart:true,status:'active'},
+  {id:'p4',title:'יותר סבלנות עם הילדים בבוקר',details:'',tag:'צמיחה',heart:false,status:'active'},
+  {id:'p5',title:'לישון טוב בלילות',details:'',tag:'שלווה',heart:false,status:'released'},
+  {id:'p6',title:'שהמלגה תאושר',details:'',tag:'פרנסה',heart:false,status:'answered'}],
+ gifts:[{id:'g1',title:'הבדיקות של אבא יצאו תקינות',desc:'נשמתי לרווחה כל הערב',cat:'בריאות',date:ago(5)},
+  {id:'g2',title:'שיחה טובה וארוכה עם אחותי',desc:'',cat:'משפחה',date:ago(10)},
+  {id:'g3',title:'ערב שקט עם תה וספר',desc:'',cat:'הודיה',date:ago(24)},
+  {id:'g4',title:'קיבלתי את המלגה',desc:'אחרי חודשים של המתנה',cat:'פרנסה',date:ago(102),pid:'p6'},
+  {id:'g5',title:'הים בשקיעה, דווקא ביום קשה',desc:'',cat:'הודיה',date:ago(150)}],
+ sessions:[[1,10,'תובנה שעלתה לי','מותר לי לבקש גם דברים קטנים'],[2,5,'תודה קטנה','על הקפה של הבוקר'],[5,20,'',''],[6,10,'',''],[8,15,'תובנה שעלתה לי','כשאני מאט, הכול נראה פחות דחוף'],[10,0,'תודה קטנה','על חברה שהתקשרה בדיוק בזמן'],[12,10,'','']].map(([d,m,ty,n],i)=>({id:'s'+i,date:ago(d),min:m,plan:m||null,type:ty,note:n}))
+});
+const DATA=['theme','space','name','dur','copy','L','prefs','enc','prayers','gifts','sessions'];
+const S=Object.assign(LIVE?blank():sample(),{view:'loading',auth:'login',vmail:'',vmode:'signup',tab:'goals',filter:'',month:new Date(),gday:null,memory:null,edit:false,inspLeft:[],user:null,syncing:false});
+const DEMO_KEY='hitb-preview-v3';
+if(!LIVE){try{const d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null');if(d)DATA.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]})}catch(e){}}
+
+/* ── מנוע הניסוחים ── */
+const raw=k=>S.copy[k]??DEF[k]??k;
+const fill=(s,v)=>v?s.replace(/\{([^}]+)\}/g,(m,n)=>v[n]??m):s;
+const c=(k,v)=>esc(fill(raw(k),S.edit?null:v));
+const w=(k,v,tag='span')=>{const t=raw(k);if(!S.edit&&t==='')return'';return`<${tag} data-c="${k}"${t===''?' class="hid"':''}>${t===''?'(מוסתר)':c(k,v)}</${tag}>`};
+const durLabel=v=>+v?w('dur_min',{דקות:v}):w('dur_open');
+function chips(key,{sel=()=>false,act='',force=false}={}){
+  const items=S.L[key],ed=S.edit||force,lab=v=>key==='durations'?durLabel(v):esc(v);
+  return `<div class="chips">${items.map((v,i)=>ed
+   ?`<span class="ec"><button class="chip" data-act="lren" data-k="${key}" data-i="${i}">${key==='durations'?(+v?v+' דק׳':'פתוח'):esc(v)}</button><button class="x" data-act="ldel" data-k="${key}" data-i="${i}" aria-label="הסרה">✕</button></span>`
+   :`<button class="chip" data-act="${act}" data-id="${esc(v)}" aria-pressed="${sel(v)}">${lab(v)}</button>`).join('')}
+   ${ed?`<button class="chip add" data-act="ladd" data-k="${key}">+ ${c('ls_add')}</button>`:''}</div>`}
+
+const view=$('#view'),nav=$('#nav');
+const toast=k=>{const e=$('#toast');e.textContent=DEF[k]!==undefined?fill(raw(k)):k;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
+const greetK=()=>{const h=new Date().getHours();return h>=5&&h<11?'g_morning':h>=11&&h<17?'g_noon':h>=17&&h<21?'g_evening':'g_night'};
+const pickEnc=f=>{const l=S.enc.filter(e=>e.act&&e[f]);if(!l.length)return null;const x=l.flatMap(e=>e.fav?[e,e]:[e]);return x[Math.floor(Math.random()*x.length)]};
+let homeEnc=null;
+const byId=(l,id)=>l.find(x=>String(x.id)===String(id));
+const opts=(list,cur,blank)=>`${blank?`<option value="">${blank}</option>`:''}${[...new Set([...list,...(cur&&!list.includes(cur)?[cur]:[])])].map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('')}`;
+const prayerTitle=id=>id?byId(S.prayers,id)?.title||'':'';
+
+/* ════════════ Supabase: חשבונות ושמירה ════════════ */
+const SITE=CFG.siteUrl||'';
+const LINK=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);const type=h.get('type')||q.get('type'),err=h.get('error_description')||q.get('error_description');return(type||err)?{type,err}:null}catch(e){return null}})();
+const sb=LIVE?window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:!AND,flowType:'implicit',storageKey:'hitb-auth'}}):null;
+const clamp=(n,a,b)=>n==null||n===''||isNaN(+n)?null:Math.max(a,Math.min(b,Math.round(+n)));
+const M={
+ enc:{t:'encouragements',to:e=>({id:e.id,content:e.t,source:e.src||null,category:(e.cat||'אישי').slice(0,30),is_favorite:!!e.fav,is_active:!!e.act,show_on_home:!!e.home,show_during_timer:!!e.timer,show_as_daily_card:!!e.daily}),
+  from:r=>({id:r.id,t:r.content,src:r.source||'',cat:r.category,fav:r.is_favorite,act:r.is_active,home:r.show_on_home,timer:r.show_during_timer,daily:r.show_as_daily_card})},
+ prayers:{t:'prayers',to:p=>({id:p.id,title:p.title.slice(0,120),details:p.details||null,tag:p.tag?p.tag.slice(0,30):null,is_in_heart:!!p.heart,status:p.status,answered_at:p.status==='answered'?(p.answeredAt||new Date().toISOString()):null}),
+  from:r=>({id:r.id,title:r.title,details:r.details||'',tag:r.tag||'',heart:r.is_in_heart,status:r.status,answeredAt:r.answered_at})},
+ sessions:{t:'sessions',to:s=>({id:s.id,started_at:s.at&&ymd(new Date(s.at))===s.date?s.at:new Date(s.date+'T12:00:00').toISOString(),planned_minutes:s.plan==null?null:clamp(s.plan,0,240),actual_seconds:s.min?clamp(s.min*60,0,86400):null,note_type:s.type?s.type.slice(0,30):null,note:s.note?s.note.slice(0,280):null}),
+  from:r=>({id:r.id,at:r.started_at,date:ymd(new Date(r.started_at)),min:r.actual_seconds?Math.max(1,Math.round(r.actual_seconds/60)):0,plan:r.planned_minutes,type:r.note_type||'',note:r.note||''})},
+ gifts:{t:'gifts',to:g=>({id:g.id,title:g.title.slice(0,140),description:g.desc||null,category:g.cat?g.cat.slice(0,30):null,received_on:g.date,prayer_id:g.pid||null}),
+  from:r=>({id:r.id,title:r.title,desc:r.description||'',cat:r.category||'',date:r.received_on,pid:r.prayer_id})}
+};
+const ORDER=['enc','prayers','sessions','gifts'];
+const prefsRow=()=>({space_name:(S.space||'הפינה השקטה שלי').slice(0,60),display_name:S.name?S.name.slice(0,40):null,theme:S.theme,goal_sessions_per_week:clamp(S.prefs.perWeek,1,14),goal_minutes:clamp(S.prefs.minutes,1,240),goal_note:S.prefs.note?S.prefs.note.slice(0,140):null,default_duration_minutes:clamp(S.dur,0,240)??10,preferred_days:S.prefs.days,preferred_time_of_day:S.prefs.tod||'any',reminder_enabled:!!S.prefs.remind,reminder_time:S.prefs.rtime||null,monthly_focus:S.prefs.focus?S.prefs.focus.slice(0,140):null,quick_blur_enabled:!!S.prefs.blur,custom_copy:S.copy,custom_lists:S.L});
+let snap=null;
+const takeSnap=()=>{snap={prefs:JSON.stringify(prefsRow())};ORDER.forEach(k=>{snap[k]=new Map(S[k].map(x=>[String(x.id),JSON.stringify(M[k].to(x))]))})};
+async function loadAll(){
+  const q=t=>sb.from(t).select('*');
+  const [p,e,pr,se,g]=await Promise.all([q('user_preferences').maybeSingle(),q('encouragements').order('created_at',{ascending:false}),q('prayers').order('sort_order').order('created_at',{ascending:false}),q('sessions').order('started_at',{ascending:false}).limit(2000),q('gifts').order('received_on',{ascending:false})]);
+  const bad=[p,e,pr,se,g].find(x=>x.error);if(bad)throw bad.error;
+  Object.assign(S,blank());
+  const r=p.data;
+  if(r){Object.assign(S,{theme:r.theme,space:r.space_name,name:r.display_name||'',dur:r.default_duration_minutes??10,copy:r.custom_copy||{},L:Object.assign(clone(DEFL),r.custom_lists||{}),
+    prefs:{perWeek:r.goal_sessions_per_week??3,minutes:r.goal_minutes??10,note:r.goal_note||'',days:r.preferred_days||[],tod:r.preferred_time_of_day||'any',remind:r.reminder_enabled,rtime:(r.reminder_time||'07:30').slice(0,5),focus:r.monthly_focus||'',blur:r.quick_blur_enabled}})}
+  else{await sb.from('user_preferences').insert({user_id:S.user.id})}
+  S.enc=e.data.map(M.enc.from);S.prayers=pr.data.map(M.prayers.from);S.sessions=se.data.map(M.sessions.from);S.gifts=g.data.map(M.gifts.from);
+  if(!S.name&&S.user.user_metadata?.display_name)S.name=S.user.user_metadata.display_name;
+  takeSnap();if(!r||(!r.display_name&&S.name))queueSync();
+}
+let syncT=null,syncing=false,again=false;
+const queueSync=()=>{if(!LIVE||!S.user||!snap)return;clearTimeout(syncT);syncT=setTimeout(sync,450)};
+async function sync(){
+  if(!snap||!S.user)return;
+  if(syncing){again=true;return}syncing=true;let ok=true;
+  try{
+    const pr=prefsRow(),pj=JSON.stringify(pr);
+    if(pj!==snap.prefs){const{error}=await sb.from('user_preferences').update(pr).eq('user_id',S.user.id);if(error)throw error;snap.prefs=pj}
+    for(const k of ORDER){
+      const ups=[],cur=new Set();
+      for(const x of S[k]){const id=String(x.id),row=M[k].to(x),j=JSON.stringify(row);cur.add(id);if(snap[k].get(id)!==j)ups.push([id,row,j])}
+      if(ups.length){const{error}=await sb.from(M[k].t).upsert(ups.map(u=>u[1]));if(error)throw error;ups.forEach(([id,,j])=>snap[k].set(id,j))}
+    }
+    for(const k of [...ORDER].reverse()){
+      const ids=new Set(S[k].map(x=>String(x.id))),gone=[...snap[k].keys()].filter(id=>!ids.has(id));
+      if(gone.length){const{error}=await sb.from(M[k].t).delete().in('id',gone);if(error)throw error;gone.forEach(id=>snap[k].delete(id))}
+    }
+  }catch(err){ok=false;console.warn('sync',err);toast('t_err')}
+  syncing=false;if(again){again=false;queueSync()}else if(!ok){clearTimeout(syncT);syncT=setTimeout(sync,15000)}
+}
+addEventListener('online',queueSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&LIVE&&S.user&&snap){clearTimeout(syncT);sync()}});
+
+const authErr=e=>{const m=String(e?.message||e||'');
+  if(/Invalid login credentials/i.test(m))return'המייל או הסיסמה לא נכונים.';
+  if(/already registered|already exists/i.test(m))return'המייל הזה כבר רשום. אפשר להיכנס, או לאפס סיסמה.';
+  if(/Email not confirmed/i.test(m))return'המייל עוד לא אושר. שלחנו קוד חדש.';
+  if(/Password should|weak|at least/i.test(m))return'הסיסמה קצרה או פשוטה מדי. כדאי לפחות 8 תווים.';
+  if(/expired|invalid.*(otp|token)|Token has expired/i.test(m))return'הקוד לא נכון או שפג תוקפו. אפשר לבקש קוד חדש.';
+  if(/security purposes|rate limit|too many/i.test(m))return'רגע… אפשר לנסות שוב בעוד דקה.';
+  if(/fetch|network|Failed to/i.test(m))return'אין חיבור לאינטרנט כרגע.';
+  if(/valid email|invalid format/i.test(m))return'כתובת המייל לא נראית תקינה.';
+  return'משהו לא הסתדר: '+m};
+async function enter(user){S.user=user;S.view='loading';render();
+  if(LIVE){try{await loadAll()}catch(e){S.view='auth';render();setErr(authErr(e));return}}
+  homeEnc=null;S.view='home';render();native()}
+
+/* ════════════ גשר לאנדרואיד ════════════ */
+let nativeSig='';
+function native(){
+  const daily=S.enc.filter(e=>e.act&&e.daily),pool=daily.length?daily:S.enc.filter(e=>e.act);
+  const sig=JSON.stringify([S.theme,S.prefs.remind,S.prefs.rtime,S.prefs.days,raw('rem_title'),raw('rem_body'),raw('wid_title'),pool.map(e=>[e.t,e.src]),!!S.user]);
+  if(sig===nativeSig)return;nativeSig=sig;
+  if(!AND)return;
+  try{const t=THEMES.find(x=>x.k===S.theme);AND.setTheme?.(t.c[0],S.theme==='quiet_night')}catch(e){}
+  try{AND.setReminder?.(!!(S.user&&S.prefs.remind),S.prefs.rtime||'07:30',(S.prefs.days||[]).join(','),fill(raw('rem_title')),fill(raw('rem_body')))}catch(e){}
+  try{AND.setWidget?.(JSON.stringify(S.user?pool.map(e=>({t:e.t,s:e.src||''})):[]),fill(raw('wid_title')))}catch(e){}
+}
+window.hitbBack=()=>{
+  if($('#blur').classList.contains('on')){$('#blur').classList.remove('on');return true}
+  if(stack.length){back();return true}
+  if(S.view==='timer'){A.finish();return true}
+  if(S.edit){S.edit=false;render();return true}
+  if(['garden','studio'].includes(S.view)){go('home');return true}
+  if(S.view==='auth'&&S.auth!=='login'){S.auth='login';render();return true}
+  return false};
+
+/* ════════════ מסכים ════════════ */
+const V={};
+V.loading=()=>`<div class="auth"><div class="orb"></div><p class="muted" style="text-align:center">רגע…</p></div>`;
+const pwField=(id,ph,auto)=>`<div class="pw"><input class="f" id="${id}" type="password" placeholder="${c(ph)}" aria-label="${c(ph)}" autocomplete="${auto}" required minlength="8"><button type="button" class="ib" data-act="showpw" data-id="${id}" aria-label="הצגת הסיסמה">${ic('eye')}</button></div>`;
+V.auth=()=>{const m=S.auth;let body='';
+  if(m==='login'||m==='signup')body=`<div class="seg" role="tablist"><button role="tab" data-act="amode" data-id="login" aria-selected="${m==='login'}">${w('tab_login')}</button><button role="tab" data-act="amode" data-id="signup" aria-selected="${m==='signup'}">${w('tab_signup')}</button></div>
+   ${m==='login'?`<form class="stack" data-form="login" novalidate><input class="f" id="am" type="email" placeholder="${c('ph_mail')}" aria-label="${c('ph_mail')}" autocomplete="email" value="${esc(S.vmail)}">${pwField('ap','ph_pass','current-password')}
+     <p class="err" id="aerr"></p><button class="btn big">${w('login_btn')}</button><button type="button" class="skip" data-act="amode" data-id="forgot" style="width:100%">${w('forgot')}</button></form>`
+   :`<form class="stack" data-form="signup" novalidate><input class="f" id="an" placeholder="${c('ph_name')}" aria-label="${c('ph_name')}" autocomplete="given-name"><input class="f" id="am" type="email" placeholder="${c('ph_mail')}" aria-label="${c('ph_mail')}" autocomplete="email" value="${esc(S.vmail)}">
+     <div>${pwField('ap','ph_pass','new-password')}<div class="meter"><i id="pm"></i></div><small class="muted">${w('pass_hint')}</small></div>${pwField('ap2','ph_pass2','new-password')}
+     <p class="err" id="aerr"></p><button class="btn big">${w('signup_btn')}</button></form>`}`;
+  if(m==='forgot')body=`<form class="stack" data-form="forgot" novalidate>${w('fg_title',0,'h2')}<p class="muted" style="margin:0">${w('fg_sub')}</p><input class="f" id="am" type="email" placeholder="${c('ph_mail')}" aria-label="${c('ph_mail')}" autocomplete="email" value="${esc(S.vmail)}"><p class="err" id="aerr"></p><button class="btn big">${w('fg_btn')}</button><button type="button" class="skip" data-act="amode" data-id="login" style="width:100%">${w('back_login')}</button></form>`;
+  if(m==='verify')body=`<form class="stack" data-form="verify" novalidate>${w('v_title',0,'h2')}<p class="muted" style="margin:0">${w('v_sub',{מייל:S.vmail})}</p><input class="f code" id="ac" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-label="קוד"><p class="err" id="aerr"></p><button class="btn big">${w('v_btn')}</button>
+   <div class="row" style="justify-content:space-between"><button type="button" class="skip" data-act="resend">${w('v_resend')}</button><button type="button" class="skip" data-act="amode" data-id="login">${w('back_login')}</button></div></form>`;
+  if(m==='checkmail')body=`<div class="stack">${w('cm_title',0,'h2')}<p style="margin:0">${w(S.vmode==='recovery'?'cm_recovery':'cm_signup',{מייל:S.vmail})}</p><p class="small muted" style="margin:0">${w('cm_spam')}</p><p class="err" id="aerr"></p>
+   <button class="btn soft" data-act="resend" style="width:100%">${w('cm_resend')}</button><button class="btn big" data-act="amode" data-id="login">${w('back_login')}</button>${LIVE?'':'<button class="skip" data-act="demook" style="width:100%">תצוגה מקדימה: להמשיך כאילו לחצתי על הקישור</button>'}</div>`;
+  if(m==='confirmed')body=`<div class="stack" style="text-align:center">${w('ok_title',0,'h2')}<p class="muted" style="margin:0">${w('ok_sub')}</p><button class="btn big" data-act="okgo">${w('ok_btn')}</button></div>`;
+  if(m==='newpass')body=`<form class="stack" data-form="newpass" novalidate>${w('np_title',0,'h2')}${pwField('ap','ph_pass','new-password')}${pwField('ap2','ph_pass2','new-password')}<p class="err" id="aerr"></p><button class="btn big">${w('np_btn')}</button></form>`;
+  return `<section class="auth fade"><div class="top"><div class="orb" aria-hidden="true"></div>${w('auth_title',0,'h1')}${m==='login'||m==='signup'?w('auth_sub',0,'p'):''}</div>
+   <div class="card stack">${body}</div><p class="small muted" style="text-align:center;margin:0">${ic('lock').replace('class="i"','class="i" style="width:16px;height:16px;vertical-align:-3px"')} ${c('auth_priv')}</p>
+   ${LIVE?'':'<p class="small muted" style="text-align:center;margin:0">תצוגה מקדימה: כל פרטים יכניסו אותך, וכל קוד יתקבל.</p>'}</section>`};
+const setErr=t=>{const e=$('#aerr');if(e)e.textContent=t||''};
+
+V.home=()=>{
+  if(!homeEnc||!S.enc.includes(homeEnc))homeEnc=pickEnc('home');
+  const hp=S.prayers.filter(p=>p.status==='active'&&p.heart);
+  return `<div class="fade stack">
+  <div class="hd"><span class="small muted">${esc(S.space)}</span>${w(greetK(),0,'h1').replace('<h1','<h1 class="greet"')}</div>
+  <div class="card quote">${homeEnc?`<p>${esc(homeEnc.t)}</p><div class="row" style="justify-content:space-between"><small class="muted">${esc(homeEnc.src)}</small><span class="row" style="gap:0"><button class="ib" data-act="edit" data-k="enc" data-id="${homeEnc.id}" aria-label="עריכת המשפט">${ic('pen')}</button><button class="ib" data-act="newenc" aria-label="משפט אחר">${ic('redo')}</button></span></div>`
+   :`<p style="font-size:20px">${w('enc_empty')}</p><small class="muted">${w('enc_empty_s')}</small>`}</div>
+  ${S.prefs.focus?`<div class="focus"><i></i><span><span class="muted">${w('focus_lbl')}</span> ${esc(S.prefs.focus)}</span><button class="ib" data-act="tab" data-id="goals" data-go="1" aria-label="שינוי המוקד">${ic('pen')}</button></div>`:''}
+  <div class="card stack">
+    ${w('dur_title',0,'h2').replace('<h2','<h2 style="font-size:24px"')}
+    ${chips('durations',{sel:v=>+v===+S.dur,act:'dur'})}
+    <button class="btn big" data-act="start">${w('start')}</button>
+  </div>
+  <div><p class="small muted" style="margin:0 0 8px">${w('heart_lbl')}</p>
+   <div class="hchips">${hp.map(p=>`<span class="hchip"><button data-act="edit" data-k="prayer" data-id="${p.id}">${esc(p.title)}</button><button class="x" data-act="unheart" data-id="${p.id}" aria-label="להוריד מהלב">✕</button></span>`).join('')}
+   <button class="hchip add" data-act="edit" data-k="prayer" data-id="new">+ ${w('heart_add')}</button></div></div>
+  </div>
+  <button class="fab" data-act="treasure" aria-label="${c('tr_title')}" title="${c('tr_title')}">${ic('plus')}</button>`};
+
+let T=null;
+V.timer=()=>{
+  const cards=S.prayers.filter(p=>p.status==='active'&&p.heart).map(p=>({h:p.title,s:p.details||p.tag}));
+  const e=pickEnc('timer');if(e)cards.splice(Math.min(1,cards.length),0,{h:e.t,s:e.src,enc:1});
+  return `<section class="timer">
+  <div class="small muted">${esc(S.space)}</div>
+  <div class="breath" id="br"><div class="ring"></div><div class="ring b"></div><div><div id="clock">--:--</div><div id="bl">${c('br_in')}</div></div></div>
+  <div class="pc">${cards.length?`<div class="track" id="trk">${cards.map(x=>`<div class="slide ${x.enc?'enc':''}"><h3>${esc(x.h)}</h3>${x.s?`<small>${esc(x.s)}</small>`:''}</div>`).join('')}</div>
+   <div class="pcn"><button class="ib" data-act="slide" data-id="-1" aria-label="הקודם">${ic('prev')}</button><span id="pci">1 / ${cards.length}</span><button class="ib" data-act="slide" data-id="1" aria-label="הבא">${ic('next')}</button></div>`:`<p class="muted" style="text-align:center">${c('timer_empty')}</p>`}</div>
+  <div style="text-align:center"><div class="tctl"><button class="btn soft" data-act="pause" id="pz" style="min-width:120px">${ic('pause')} ${c('pause')}</button><button class="btn" data-act="finish">${c('done')}</button></div>
+  ${S.dur&&!LIVE?`<button class="skip" data-act="skipend">תצוגה מקדימה: לדלג לסוף</button>`:''}</div>
+  </section>`};
+let wake=null;
+function startTimer(){T={start:Date.now(),paused:0,pAt:null,plan:+S.dur};tick();T.iv=setInterval(tick,250);
+  try{AND?.keepScreenOn?.(true)}catch(e){}
+  try{navigator.wakeLock?.request('screen').then(l=>{wake=l}).catch(()=>{})}catch(e){}}
+const elapsed=()=>((T.pAt||Date.now())-T.start-T.paused)/1000;
+function tick(){if(!T)return;const el=elapsed(),s=T.plan?Math.max(0,T.plan*60-el):el;const k=$('#clock');if(k)k.textContent=`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+  const b=$('#bl');if(b&&!T.pAt){const t=fill(raw(el%10<4?'br_in':'br_out'));if(b.textContent!==t)b.textContent=t}
+  if(T.plan&&s<=0){try{AND?.vibrate?.(450);if(!AND)navigator.vibrate?.([200,120,200])}catch(e){}finish()}}
+function finish(){if(!T)return;clearInterval(T.iv);try{AND?.keepScreenOn?.(false)}catch(e){}try{wake?.release()}catch(e){}wake=null;
+  const sec=Math.round(elapsed()),plan=T.plan;T=null;
+  const s={id:nid(),at:new Date(Date.now()-sec*1000).toISOString(),date:ymd(new Date()),min:plan&&sec>=plan*60-1?plan:Math.max(1,Math.round(sec/60)),plan,type:'',note:''};S.sessions.unshift(s);go('home');treasure(s)}
+
+V.garden=()=>{
+  const m=S.month,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),key=`${y}-${pad(mo+1)}`,today=ymd(new Date());
+  const ss=S.sessions.filter(s=>s.date.startsWith(key)),gg=S.gifts.filter(g=>g.date.startsWith(key));
+  let cells=DAYS.map(d=>`<div class="wd">${d}</div>`).join('')+'<div></div>'.repeat(first);
+  for(let d=1;d<=n;d++){const k=`${key}-${pad(d)}`,hs=ss.some(s=>s.date===k),hg=gg.some(g=>g.date===k);
+    cells+=`<button class="day ${hs||hg?'has':''} ${k===today?'today':''}" data-act="gday" data-id="${k}" aria-pressed="${S.gday===k}" aria-label="${d}"><b>${d}</b>${hg?FLOWER:hs?LEAF:''}</button>`}
+  const sel=S.gday&&S.gday.startsWith(key)?S.gday:null,dS=sel?S.sessions.filter(s=>s.date===sel):[],dG=sel?S.gifts.filter(g=>g.date===sel):[];
+  const notes=ss.filter(s=>s.note).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="gh fade stack">
+  <p class="muted small" style="margin:0">${w('gd_kick')}</p>
+  ${w('gd_sum',{רגעים:ss.length,מתנות:gg.length},'h1').replace('<h1','<h1 class="gsum"')}
+  <p class="muted" style="margin:0">${w(ss.length+gg.length?'gd_sub':'gd_empty')}</p>
+  <div class="card">
+   <div class="mnav"><button class="ib" data-act="mon" data-id="-1" aria-label="חודש קודם">${ic('prev')}</button><h2 style="font-size:22px">${m.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</h2><button class="ib" data-act="mon" data-id="1" aria-label="חודש הבא">${ic('next')}</button></div>
+   <div class="cal">${cells}</div>
+   <p class="small muted" style="margin:12px 0 0;text-align:center">${w('gd_legend')}</p>
+  </div>
+  ${sel?`<div class="card fade"><h3 style="font-size:20px;margin-bottom:8px">${fmt(sel)}</h3>${!dS.length&&!dG.length?`<p class="muted" style="margin:0">${w('gd_dayempty')}</p>`:''}
+   <ul class="ilist">${dS.map(s=>`<li>${mini(LEAF)}<span>${s.min?c('gd_min',{דקות:s.min}):c('gd_quick')}${s.note?` · <span class="muted">${esc(s.note)}</span>`:''}</span><button class="ib" data-act="edit" data-k="session" data-id="${s.id}" aria-label="עריכה">${ic('pen')}</button></li>`).join('')}
+   ${dG.map(g=>`<li>${mini(FLOWER)}<span>${esc(g.title)}</span><button class="ib" data-act="edit" data-k="gift" data-id="${g.id}" aria-label="עריכה">${ic('pen')}</button></li>`).join('')}</ul>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn soft sm" data-act="edit" data-k="gift" data-id="new" data-date="${sel}">+ ${c('gd_addday')} · מתנה</button><button class="btn soft sm" data-act="edit" data-k="session" data-id="new" data-date="${sel}">+ ${c('gd_addday')} · רגע</button></div></div>`:''}
+  <div class="card"><div class="row" style="justify-content:space-between">${w('gd_notes',0,'h2').replace('<h2','<h2 style="font-size:22px"')}<button class="btn soft sm" data-act="edit" data-k="session" data-id="new">+ ${w('gd_addnote')}</button></div>
+   <ul class="ilist">${notes.map(s=>`<li><small>${fmt(s.date)}</small><span>${esc(s.note)}</span><button class="ib" data-act="edit" data-k="session" data-id="${s.id}" aria-label="עריכה">${ic('pen')}</button><button class="ib" data-act="del" data-k="session" data-id="${s.id}" aria-label="מחיקה">${ic('trash')}</button></li>`).join('')}</ul></div>
+  </div>`};
+
+V.studio=()=>{
+  const tabs=[['goals','tab_goals'],['enc','tab_enc'],['heart','tab_heart'],['gifts','tab_gifts']];
+  return `<div class="fade" style="padding-top:22px">
+  <div class="row" style="justify-content:space-between">${w('st_title',0,'h1').replace('<h1','<h1 style="font-size:36px"')}<button class="ib" data-act="settings" aria-label="הגדרות">${ic('gear')}</button></div>
+  <div class="stabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-act="tab" data-id="${k}" aria-selected="${S.tab===k}">${w(n)}</button>`).join('')}</div>
+  <div class="stack">${ST[S.tab]()}</div></div>`};
+const ST={};
+ST.goals=()=>{const p=S.prefs;return `
+  <p class="muted" style="margin:0">${w('go_sub')} <span class="saved" id="sv">${c('t_saved')}</span></p>
+  <div class="card stack">
+   ${w('go_h1',0,'h3').replace('<h3','<h3 style="font-size:20px"')}
+   <div class="row"><div style="flex:1"><label class="lab" for="pw">${w('go_pw')}</label><input class="f" id="pw" type="number" min="1" max="14" data-p="perWeek" value="${p.perWeek??''}"></div>
+   <div style="flex:1"><label class="lab" for="pm2">${w('go_pm')}</label><input class="f" id="pm2" type="number" min="1" max="240" data-p="minutes" value="${p.minutes??''}"></div></div>
+   <div><label class="lab" for="pn">${w('go_note')}</label><input class="f" id="pn" data-p="note" value="${esc(p.note)}" placeholder="${c('ph_goal')}"></div>
+  </div>
+  <div class="card stack">
+   ${w('go_h2',0,'h3').replace('<h3','<h3 style="font-size:20px"')}
+   <div class="chips">${DAYS.map((d,i)=>`<button class="chip" style="min-width:46px" data-act="pday" data-id="${i}" aria-pressed="${p.days.includes(i)}">${d}׳</button>`).join('')}</div>
+   <div class="chips">${['morning','noon','evening','night','any'].map(k=>`<button class="chip" data-act="tod" data-id="${k}" aria-pressed="${p.tod===k}">${w('tod_'+k)}</button>`).join('')}</div>
+   <div class="row"><span style="flex:1">${w('go_remind')}</span>${p.remind?`<input class="f" type="time" data-p="rtime" value="${p.rtime}" style="width:auto">`:''}<button class="toggle" data-act="remind" aria-pressed="${p.remind}" aria-label="${c('go_remind')}"></button></div>
+   ${p.remind?`<p class="small muted" style="margin:0">${w('go_remind_s')}</p>`:''}
+  </div>
+  <div class="card stack">
+   ${w('go_h3',0,'h3').replace('<h3','<h3 style="font-size:20px"')}
+   <input class="f" data-p="focus" value="${esc(p.focus)}" placeholder="${c('ph_focus')}" maxlength="140">
+   ${chips('focus',{sel:v=>v===p.focus,act:'focus'})}
+  </div>`};
+ST.enc=()=>`
+  <form class="card stack" data-form="enc"><label class="lab" for="ne" style="margin:0">${w('en_lbl')}</label><textarea class="f" id="ne" placeholder="${c('ph_enc')}" maxlength="500"></textarea>
+   <div class="row"><select class="f" id="nc" style="flex:1" aria-label="סוג">${opts(S.L.cats)}</select><input class="f" id="ns" placeholder="${c('ph_src')}" style="flex:1.4" maxlength="120"></div>
+   <div class="row" style="flex-wrap:wrap"><button class="btn">${w('en_add')}</button><button type="button" class="btn ghost" data-act="insp">${ic('spark')} ${w('insp_btn')}</button></div></form>
+  ${S.enc.length?S.enc.map(e=>`<div class="card item ${e.act?'':'off'}">
+   <div class="body"><p class="serif">${esc(e.t)}</p><small class="muted">${esc(e.cat)}${e.src?' · '+esc(e.src):''}</small>
+    <div class="place">${['home','timer','daily'].map(k=>`<button data-act="place" data-id="${e.id}" data-k="${k}" aria-pressed="${!!e[k]}">${w('pl_'+k)}</button>`).join('')}</div></div>
+   <div class="acts"><button class="ib ${e.fav?'on':''}" data-act="fav" data-id="${e.id}" aria-label="מועדף">${ic('star')}</button><button class="ib" data-act="edit" data-k="enc" data-id="${e.id}" aria-label="עריכה">${ic('pen')}</button><button class="ib" data-act="encact" data-id="${e.id}" aria-label="${e.act?'להשהות':'להפעיל'}" title="${e.act?'להשהות':'להפעיל'}">${ic(e.act?'pause':'play')}</button><button class="ib" data-act="del" data-k="enc" data-id="${e.id}" aria-label="מחיקה">${ic('trash')}</button></div></div>`).join(''):`<p class="muted">${w('en_none')}</p>`}`;
+ST.heart=()=>{const act=S.prayers.filter(p=>p.status==='active'&&(!S.filter||p.tag===S.filter)),rel=S.prayers.filter(p=>p.status==='released');return `
+  <form class="card stack" data-form="prayer"><input class="f" id="pt" placeholder="${c('ph_heart')}" aria-label="${c('ph_heart')}" maxlength="120">
+   <textarea class="f" id="pd" placeholder="${c('ph_det')}" style="min-height:60px" maxlength="2000"></textarea>
+   <div id="ptags">${chips('tags',{act:'ptag'})}</div>
+   <button class="btn">${w('he_add')}</button></form>
+  <div class="chips"><button class="chip" data-act="filter" data-id="" aria-pressed="${!S.filter}">${w('all')}</button>${S.L.tags.map(t=>`<button class="chip" data-act="filter" data-id="${esc(t)}" aria-pressed="${S.filter===t}">${esc(t)}</button>`).join('')}</div>
+  ${act.map(p=>`<div class="card ${p.heart?'':'off'}"><div class="item"><div class="body">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}<p class="serif" style="margin-top:6px">${esc(p.title)}</p>${p.details?`<small class="muted">${esc(p.details)}</small>`:''}</div>
+   <div class="acts"><button class="ib" data-act="edit" data-k="prayer" data-id="${p.id}" aria-label="עריכה">${ic('pen')}</button><button class="ib" data-act="del" data-k="prayer" data-id="${p.id}" aria-label="מחיקה">${ic('trash')}</button></div></div>
+   <div class="row" style="margin-top:8px"><span class="small muted" style="flex:1">${w('in_heart')}</span><button class="toggle" data-act="pheart" data-id="${p.id}" aria-pressed="${p.heart}" aria-label="${c('in_heart')}"></button></div>
+   <button class="answer" data-act="answer" data-id="${p.id}">${w('answer')}</button>
+   <button class="skip" data-act="release" data-id="${p.id}">${w('release')}</button></div>`).join('')||`<p class="muted">${w('he_none')}</p>`}
+  ${rel.length?`<details><summary>${c('released')} (${rel.length})</summary>${rel.map(p=>`<div class="irow"><span class="muted">${esc(p.title)}</span><button class="skip" data-act="unrelease" data-id="${p.id}">${c('unrelease')}</button><button class="ib" data-act="del" data-k="prayer" data-id="${p.id}" aria-label="מחיקה">${ic('trash')}</button></div>`).join('')}</details>`:''}`};
+ST.gifts=()=>{const g=[...S.gifts].sort((a,b)=>b.date.localeCompare(a.date)),m=S.memory&&byId(S.gifts,S.memory);return `
+  <button class="btn big" data-act="memory">${ic('gift')} ${w('mem_btn')}</button>
+  ${m?`<div class="card memory fade"><small class="muted">${relT(m.date)} · ${fmt(m.date)}</small><h3>${esc(m.title)}</h3>${m.desc?`<p class="muted" style="margin:0 0 12px">${esc(m.desc)}</p>`:''}<button class="btn soft" data-act="memory">${w('mem_more')}</button></div>`:''}
+  <form class="card stack" data-form="gift"><input class="f" id="gt" placeholder="${c('ph_gift')}" aria-label="${c('ph_gift')}" maxlength="140">
+   <div class="row"><input class="f" id="gd" type="date" value="${ymd(new Date())}" aria-label="תאריך" style="flex:1"><select class="f" id="gc" style="flex:1" aria-label="קטגוריה">${opts(S.L.tags,'','—')}</select></div>
+   <button class="btn">${w('gi_save')}</button></form>
+  ${g.length?g.map(x=>{const from=prayerTitle(x.pid);return`<div class="card gift"><div class="gi">${ic('gift')}</div><div style="flex:1"><p class="serif" style="font-size:19px;margin:0">${esc(x.title)}</p>
+   <small class="muted">${fmt(x.date)}${x.cat?' · '+esc(x.cat):''}</small>${from&&from!==x.title?`<div><span class="tag" style="margin-top:6px">${c('from_heart')} ${esc(from)}</span></div>`:''}${x.desc?`<p class="small muted" style="margin:6px 0 0">${esc(x.desc)}</p>`:''}</div>
+   <div class="acts"><button class="ib" data-act="edit" data-k="gift" data-id="${x.id}" aria-label="עריכה">${ic('pen')}</button><button class="ib" data-act="del" data-k="gift" data-id="${x.id}" aria-label="מחיקה">${ic('trash')}</button></div></div>`}).join(''):`<p class="muted">${w('gi_none')}</p>`}`};
+
+/* ── חלונות בשכבות ── */
+const stack=[];
+function drawS(){const f=stack[stack.length-1];if(!f){$('#sw2').classList.remove('on');return}$('#sheet').innerHTML=f();$('#sw2').classList.add('on');const sh=$('#sheet');sh.classList.toggle('editing',S.edit);setTimeout(()=>sh.querySelector('[autofocus]')?.focus(),60)}
+const openS=f=>{stack.push(f);drawS()};
+const back=()=>{stack.pop();drawS()};
+const closeAll=()=>{stack.length=0;drawS()};
+const backBtn=(t='ביטול')=>`<button type="button" class="btn ghost" data-act="back">${t}</button>`;
+
+let tr={type:'',sid:null,gift:false};
+function treasure(s){tr={type:S.L.ttypes[0]||'',sid:s?.id||null,gift:/מתנה/.test(S.L.ttypes[0]||'')};const mn=s?.min;
+ openS(()=>`${w('tr_title',0,'h2')}<p class="muted" style="margin:0 0 16px">${s?w('tr_after',{דקות:mn}):w('tr_quick')} ${w('tr_ask')}</p>
+  <form class="stack" data-form="treasure"><div class="chips">${S.L.ttypes.map(t=>`<button type="button" class="chip" data-act="ttype" data-id="${esc(t)}" aria-pressed="${t===tr.type}">${esc(t)}</button>`).join('')}</div>
+  <input class="f" id="tn" maxlength="280" placeholder="${c('ph_tr')}" aria-label="${c('ph_tr')}" autofocus>
+  <label class="row small"><input type="checkbox" id="tg" ${tr.gift?'checked':''} style="width:20px;height:20px"> ${w('tr_gift')}</label>
+  <div class="row"><button class="btn" style="flex:1">${w('tr_save')}</button><button type="button" class="btn ghost" data-act="close">${w('tr_skip')}</button></div></form>`)}
+
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function settings(){openS(()=>`${w('se_title',0,'h2')}${S.user?.email?`<p class="small muted" style="margin:0 0 6px">${esc(S.user.email)}</p>`:''}
+  <div class="stack"><div><span class="lab">${w('se_theme')}</span><div class="themes">${THEMES.map(t=>`<button data-act="theme" data-id="${t.k}" aria-pressed="${S.theme===t.k}"><div class="pv" style="background:${t.c[0]}">${t.c.slice(1).map(x=>`<i style="background:${x}"></i>`).join('')}</div><span>${t.n}</span></button>`).join('')}</div></div>
+  <div class="row"><div style="flex:1"><label class="lab" for="snm">${w('se_name')}</label><input class="f" id="snm" data-s="name" value="${esc(S.name)}" maxlength="40"></div>
+  <div style="flex:1.3"><label class="lab" for="spn">${w('se_space')}</label><input class="f" id="spn" data-s="space" value="${esc(S.space)}" maxlength="60"></div></div>
+  <button class="setrow" data-act="words">${ic('words')}<span><b>${c('se_words')}</b><small>${c('se_words_s')}</small></span>${ic('next')}</button>
+  <button class="setrow" data-act="lists">${ic('list')}<span><b>${c('se_lists')}</b><small>${c('se_lists_s')}</small></span>${ic('next')}</button>
+  <div class="row"><span style="flex:1">${w('se_blur')}</span><button class="toggle" data-act="blurset" aria-pressed="${S.prefs.blur}" aria-label="${c('se_blur')}"></button></div>
+  ${!AND&&!standalone()?`<div class="card stack" style="background:var(--tint);border:0"><b>${ic('phone')} ${w('se_install')}</b>${installEvt?`<button class="btn" data-act="install">${c('se_install')}</button>`:`<span class="small muted">${w('se_install_ios')}</span>`}</div>`:''}
+  <form class="card stack" data-form="chpass" style="border:0;background:var(--bg)"><b>${w('se_pass')}</b>${pwField('cp1','ph_pass','new-password')}${pwField('cp2','ph_pass2','new-password')}<p class="err" id="cperr"></p><button class="btn soft">${w('se_pass_btn')}</button></form>
+  <button class="btn ghost" data-act="logout" style="width:100%">${ic('out')} ${w('logout')}</button>
+  <button class="skip" data-act="delacc" style="width:100%;color:var(--err)">${w('se_del')}</button>
+  ${LIVE?'':'<button class="skip" data-act="resetall" style="width:100%">תצוגה מקדימה: לאפס הכול לדוגמה המקורית</button>'}</div>`)}
+
+let wq='';
+const wordsList=()=>G.map(([g,o])=>{const ks=Object.keys(o).filter(k=>!wq||raw(k).includes(wq)||o[k].includes(wq)||g.includes(wq));return ks.length?`<p class="wg">${g}</p><ul class="wl">${ks.map(k=>`<li><button data-act="ecopy" data-id="${k}"><span>${raw(k)===''?'<i class="muted">(מוסתר)</i>':esc(raw(k))}</span>${S.copy[k]!==undefined?'<em>שונה</em>':''}${ic('pen')}</button></li>`).join('')}</ul>`:''}).join('')||'<p class="muted">לא נמצא ניסוח כזה.</p>';
+function words(){openS(()=>`<h2>${c('se_words')}</h2><p class="muted small" style="margin:0 0 10px">כל ניסוח באפליקציה, כולל הודעות קטנות, התראות ושדות ריקים. אפשר גם ללחוץ על ״עריכת מילים״ למעלה ולשנות ישירות על המסך.</p>
+  <input class="f" id="wq" placeholder="חיפוש ניסוח…" value="${esc(wq)}" aria-label="חיפוש">
+  <div id="wlist">${wordsList()}</div>
+  <div class="row" style="margin-top:16px;flex-wrap:wrap">${backBtn('חזרה')}${Object.keys(S.copy).length?`<button class="btn soft" data-act="copyreset">להחזיר את כל הניסוחים למקור</button>`:''}</div>`)}
+function ecopy(k){openS(()=>{const has=/\{[^}]+\}/.test(DEF[k]);return `<h2>עריכת ניסוח</h2>
+  <p class="small muted" style="margin:0 0 4px">הניסוח המקורי:</p><div class="orig">${esc(DEF[k])}</div>
+  <form class="stack" data-form="copy" data-k="${k}" style="margin-top:14px"><textarea class="f" id="cv" autofocus maxlength="400">${esc(raw(k))}</textarea>
+  ${has?`<p class="small muted" style="margin:0">מילים בסוגריים מסולסלים, כמו ${esc(DEF[k].match(/\{[^}]+\}/)[0])}, מתחלפות אוטומטית במספר או בשם. כדאי להשאיר אותן.</p>`:''}
+  <p class="small muted" style="margin:0">משאירים ריק כדי להסתיר את הטקסט הזה.</p>
+  <div class="row" style="flex-wrap:wrap"><button class="btn">לשמור</button>${S.copy[k]!==undefined?`<button type="button" class="btn soft" data-act="copyorig" data-id="${k}">למקור</button>`:''}${backBtn()}</div></form>`})}
+function lists(){openS(()=>`<h2>${c('se_lists')}</h2><p class="muted small" style="margin:0">לוחצים על פריט כדי לשנות את שמו, על ✕ כדי להסיר, ועל + כדי להוסיף.</p>
+  ${LISTS.filter(k=>k!=='insp').map(k=>`<h3>${w('ls_'+k)}</h3>${chips(k,{force:true})}`).join('')}
+  <h3>${w('ls_insp')}</h3>${S.L.insp.map((t,i)=>`<div class="irow"><span>${esc(t)}</span><button class="ib" data-act="lren" data-k="insp" data-i="${i}" aria-label="עריכה">${ic('pen')}</button><button class="ib" data-act="ldel" data-k="insp" data-i="${i}" aria-label="הסרה">${ic('trash')}</button></div>`).join('')}
+  <button class="chip add" data-act="ladd" data-k="insp" style="margin-top:10px">+ ${c('ls_add')}</button>
+  <div style="margin-top:18px">${backBtn('חזרה')}</div>`)}
+function listItem(k,i){const isNum=k==='durations',isNew=i==null,v=isNew?'':S.L[k][i];
+ openS(()=>`<h2>${isNew?'פריט חדש':'עריכת פריט'}</h2><p class="small muted" style="margin:0 0 10px">${c('ls_'+k)}</p>
+  <form class="stack" data-form="litem" data-k="${k}" data-i="${isNew?'':i}">${isNum?`<input class="f" id="lv" type="number" min="0" max="240" value="${esc(v)}" autofocus><p class="small muted" style="margin:0">בדקות. 0 = מצב פתוח, בלי שעון.</p>`:k==='insp'?`<textarea class="f" id="lv" autofocus maxlength="500">${esc(v)}</textarea>`:`<input class="f" id="lv" value="${esc(v)}" autofocus maxlength="30">`}
+  <div class="row" style="flex-wrap:wrap"><button class="btn">לשמור</button>${isNew?'':`<button type="button" class="btn soft" data-act="ldel" data-k="${k}" data-i="${i}" data-back="1">להסיר</button>`}${backBtn()}</div></form>`)}
+function editItem(kind,id,date){const isNew=id==='new';
+ const src={enc:S.enc,prayer:S.prayers,gift:S.gifts,session:S.sessions}[kind];
+ const it=isNew?{enc:{t:'',src:'',cat:S.L.cats[0]||''},prayer:{title:'',details:'',tag:'',heart:true},gift:{title:'',desc:'',cat:'',date:date||ymd(new Date())},session:{note:'',type:S.L.ttypes[0]||'',min:0,date:date||ymd(new Date())}}[kind]:byId(src,id);
+ if(!it)return;
+ const TT={enc:'משפט עידוד',prayer:'נושא בלוח הלב',gift:'מתנה',session:'רגע של שקט'}[kind];
+ const FF={enc:`<textarea class="f" id="e_t" autofocus aria-label="המשפט" maxlength="500">${esc(it.t)}</textarea><input class="f" id="e_src" value="${esc(it.src)}" placeholder="${c('ph_src')}" maxlength="120"><select class="f" id="e_cat" aria-label="סוג">${opts(S.L.cats,it.cat)}</select>`,
+  prayer:`<input class="f" id="e_title" value="${esc(it.title)}" placeholder="${c('ph_heart')}" autofocus aria-label="כותרת" maxlength="120"><textarea class="f" id="e_details" placeholder="${c('ph_det')}" maxlength="2000">${esc(it.details)}</textarea><select class="f" id="e_tag" aria-label="תגית">${opts(S.L.tags,it.tag,'בלי תגית')}</select><label class="row small"><input type="checkbox" id="e_heart" ${it.heart?'checked':''} style="width:20px;height:20px"> ${c('in_heart')}</label>`,
+  gift:`<input class="f" id="e_title" value="${esc(it.title)}" placeholder="${c('ph_gift')}" autofocus aria-label="מתנה" maxlength="140"><textarea class="f" id="e_desc" placeholder="תיאור (לא חובה)" maxlength="2000">${esc(it.desc)}</textarea><div class="row"><input class="f" type="date" id="e_date" value="${it.date}" aria-label="תאריך"><select class="f" id="e_cat" aria-label="קטגוריה">${opts(S.L.tags,it.cat,'—')}</select></div>`,
+  session:`<input class="f" id="e_note" value="${esc(it.note)}" placeholder="${c('ph_tr')}" autofocus aria-label="מה עלה" maxlength="280"><select class="f" id="e_type" aria-label="סוג">${opts(S.L.ttypes,it.type,'—')}</select><div class="row"><input class="f" type="date" id="e_date" value="${it.date}" aria-label="תאריך"><input class="f" type="number" id="e_min" min="0" max="240" value="${it.min||0}" aria-label="דקות"></div><p class="small muted" style="margin:0">דקות: 0 = רגע קטן בלי טיימר.</p>`}[kind];
+ openS(()=>`<h2>${isNew?'הוספת ':'עריכת '}${TT}</h2><form class="stack" data-form="item" data-k="${kind}" data-id="${id}">${FF}
+  <div class="row" style="flex-wrap:wrap"><button class="btn">לשמור</button>${isNew?'':`<button type="button" class="btn soft" data-act="del" data-k="${kind}" data-id="${id}" data-back="1">${ic('trash')} מחיקה</button>`}${backBtn()}</div></form>`)}
+function inspSheet(){openS(()=>`${w('insp_title',0,'h2')}<p class="muted" style="margin:0 0 12px">${w('insp_sub')}</p>
+  ${S.inspLeft.length?S.inspLeft.map((t,i)=>`<div class="card item" style="margin-bottom:10px"><p class="serif body" style="font-size:19px">${esc(t)}</p><button class="btn soft sm" data-act="adopt" data-id="${i}">${c('adopt')}</button><button class="ib" data-act="skipinsp" data-id="${i}" aria-label="לא בשבילי" title="לא בשבילי">${ic('x')}</button></div>`).join(''):`<p>${w('insp_done')}</p>`}
+  <div class="row" style="margin-top:6px">${backBtn('סגירה')}<button class="btn soft" data-act="lists">לערוך את הרשימה</button></div>`)}
+
+function celebrate(){const e=$('#cele');e.innerHTML=Array.from({length:22},()=>`<span style="left:${Math.random()*100}%;--x:${(Math.random()-.5)*160}px;--r:${Math.random()*540}deg;animation-delay:${Math.random()*.35}s"></span>`).join('');setTimeout(()=>e.innerHTML='',2300);try{AND?.vibrate?.(60)}catch(x){}}
+
+function go(v){S.view=v;if(v==='home')homeEnc=null;render();window.scrollTo(0,0)}
+function render(){
+  document.documentElement.dataset.app=S.theme;document.body.classList.toggle('editing',S.edit);
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=THEMES.find(t=>t.k===S.theme).c[0];
+  view.innerHTML=V[S.view]();
+  const inApp=!['auth','loading','timer'].includes(S.view);
+  nav.hidden=!inApp;
+  nav.innerHTML=[['home','home','nav_home'],['garden','leaf','nav_garden'],['studio','studio','nav_studio']].map(([v,i,k])=>`<button data-act="go" data-id="${v}" aria-current="${S.view===v?'page':'false'}">${ic(i)}${w(k)}</button>`).join('');
+  $('#eye').hidden=!S.prefs.blur||!inApp;$('#pen').hidden=!inApp;
+  $('#pen').setAttribute('aria-pressed',S.edit);$('#ebar').hidden=!S.edit||!inApp;
+  $('#mid').innerHTML=LIVE?`<b>${esc(inApp?S.space:'')}</b>`:`<span><b>תצוגה מקדימה</b> · נתוני דוגמה</span><span class="sw">${THEMES.map(t=>`<button data-act="theme" data-id="${t.k}" aria-pressed="${S.theme===t.k}" title="${t.n}" aria-label="${t.n}" style="background:linear-gradient(135deg,${t.c[0]} 50%,${t.c[1]} 50%)"></button>`).join('')}</span>`;
+  $('#blur').innerHTML=`<div><p>${c('bl_title')}</p><small>${c('bl_sub')}</small></div>`;
+  const trk=$('#trk');if(trk)trk.onscroll=()=>{$('#pci').textContent=`${Math.round(Math.abs(trk.scrollLeft)/trk.clientWidth)+1} / ${trk.children.length}`};
+  if(S.view==='auth'){const p=$('#ap'),m=$('#pm');if(p&&m)p.oninput=()=>{const v=p.value;let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[0-9]/.test(v)&&/[^0-9]/.test(v))s++;if(/[^\w\s]/.test(v)||/[A-Z]/.test(v))s++;m.style.width=s*25+'%'}}
+  if(stack.length)drawS();
+  persist()}
+function persist(){
+  if(!S.user)return;
+  if(LIVE)queueSync();else{try{localStorage.setItem(DEMO_KEY,JSON.stringify(Object.fromEntries(DATA.map(k=>[k,S[k]]))))}catch(e){}}
+  native()}
+let flash;const saved=()=>{const e=$('#sv');if(!e)return;e.classList.add('on');clearTimeout(flash);flash=setTimeout(()=>e.classList.remove('on'),1400)};
+const renameRefs=(k,o,n)=>{if(k==='tags'){S.prayers.forEach(p=>{if(p.tag===o)p.tag=n});S.gifts.forEach(g=>{if(g.cat===o)g.cat=n});if(S.filter===o)S.filter=n}
+  if(k==='cats')S.enc.forEach(e=>{if(e.cat===o)e.cat=n});if(k==='ttypes')S.sessions.forEach(s=>{if(s.type===o)s.type=n});if(k==='focus'&&S.prefs.focus===o)S.prefs.focus=n};
+async function signOut(){if(LIVE){clearTimeout(syncT);if(snap&&S.user){try{await sync()}catch(e){}}await sb.auth.signOut().catch(()=>{})}
+  S.user=null;snap=null;nativeSig='';if(LIVE)Object.assign(S,blank());S.edit=false;S.auth='login';closeAll();native();go('auth')}
+
+const A={
+ go:id=>go(id),close:closeAll,back,
+ amode:id=>{S.auth=id;const m=$('#am');if(m&&m.value)S.vmail=m.value.trim();render()},
+ showpw:id=>{const i=document.getElementById(id);if(i)i.type=i.type==='password'?'text':'password'},
+ resend:async()=>{if(!LIVE)return toast('t_sent');const r=S.vmode==='recovery'?await sb.auth.resetPasswordForEmail(S.vmail,SITE?{redirectTo:SITE}:{}):await sb.auth.resend({type:'signup',email:S.vmail,options:SITE?{emailRedirectTo:SITE}:{}});if(r.error)setErr(authErr(r.error));else toast('t_sent')},
+ demook:()=>{if(S.vmode==='recovery'){S.auth='newpass';render()}else enter({id:'demo',email:S.vmail})},
+ okgo:async()=>{const{data}=await sb.auth.getSession();if(data?.session?.user)enter(data.session.user);else{S.auth='login';render()}},
+ editmode:()=>{S.edit=!S.edit;render();toast(S.edit?'מצב עריכה פעיל':'t_saved')},
+ newenc:()=>{homeEnc=pickEnc('home');render()},
+ dur:id=>{S.dur=+id;render()},
+ start:()=>{S.view='timer';render();startTimer()},
+ pause:()=>{if(!T)return;const br=$('#br'),pz=$('#pz');if(T.pAt){T.paused+=Date.now()-T.pAt;T.pAt=null;br.classList.remove('paused');pz.innerHTML=ic('pause')+' '+c('pause')}else{T.pAt=Date.now();br.classList.add('paused');pz.innerHTML=ic('play')+' '+c('resume');$('#bl').textContent=fill(raw('paused'))}},
+ finish:()=>finish(),skipend:()=>{if(T)T.start-=T.plan*60000},
+ slide:d=>{const t=$('#trk');if(!t)return;const i=Math.round(Math.abs(t.scrollLeft)/t.clientWidth)+ +d;t.children[Math.max(0,Math.min(i,t.children.length-1))].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},
+ treasure:()=>treasure(null),
+ ttype:(id,el)=>{tr.type=id;el.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===el));const g=$('#tg');if(g)g.checked=/מתנה/.test(id)},
+ gday:id=>{S.gday=S.gday===id?null:id;render()},
+ mon:d=>{const m=S.month;S.month=new Date(m.getFullYear(),m.getMonth()+ +d,1);S.gday=null;render()},
+ tab:(id,el)=>{S.tab=id;S.memory=null;if(el.dataset.go)S.view='studio';render();if(el.dataset.go)window.scrollTo(0,0)},
+ settings,words,lists,
+ install:async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;drawS()},
+ ecopy:id=>ecopy(id),
+ copyorig:id=>{delete S.copy[id];back();render()},
+ copyreset:()=>{S.copy={};render();toast('t_saved')},
+ theme:id=>{S.theme=id;render()},
+ blurset:()=>{S.prefs.blur=!S.prefs.blur;render()},
+ logout:()=>signOut(),
+ delacc:()=>openS(()=>`<h2>${c('se_del')}</h2><p>${w('se_del_q')}</p><div class="row" style="flex-wrap:wrap"><button class="btn warn" data-act="delyes">${w('se_del_yes')}</button>${backBtn(c('se_del_no'))}</div>`),
+ delyes:async()=>{if(LIVE){const{error}=await sb.rpc('delete_my_account');if(error)return toast(authErr(error))}else{try{localStorage.removeItem(DEMO_KEY)}catch(e){}Object.assign(S,sample())}
+   snap=null;await signOut()},
+ resetall:()=>{try{localStorage.removeItem(DEMO_KEY)}catch(e){}Object.assign(S,sample(),{edit:false,filter:'',memory:null});closeAll();homeEnc=null;go('home');toast('t_saved')},
+ pday:id=>{const d=S.prefs.days,i=+id;S.prefs.days=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();render();saved()},
+ tod:id=>{S.prefs.tod=id;render();saved()},
+ remind:()=>{S.prefs.remind=!S.prefs.remind;if(S.prefs.remind){try{AND?.requestNotifications?.()}catch(e){}}render();saved()},
+ focus:id=>{S.prefs.focus=id;render();saved()},
+ lren:(_,el)=>listItem(el.dataset.k,+el.dataset.i),
+ ladd:(_,el)=>listItem(el.dataset.k,null),
+ ldel:(_,el)=>{const k=el.dataset.k;S.L[k].splice(+el.dataset.i,1);if(el.dataset.back)stack.pop();render();toast('t_del')},
+ fav:id=>{const e=byId(S.enc,id);e.fav=!e.fav;render()},
+ encact:id=>{const e=byId(S.enc,id);e.act=!e.act;render()},
+ place:(id,el)=>{const e=byId(S.enc,id);e[el.dataset.k]=!e[el.dataset.k];render()},
+ insp:()=>{S.inspLeft=S.L.insp.filter(t=>!S.enc.some(e=>e.t===t));inspSheet()},
+ adopt:i=>{const t=S.inspLeft[i];S.enc.unshift({id:nid(),t,src:'',cat:S.L.cats[0]||'אישי',fav:false,act:true,home:true,timer:true,daily:true});S.inspLeft.splice(i,1);render();toast('t_enc')},
+ skipinsp:i=>{S.inspLeft.splice(i,1);drawS()},
+ ptag:(id,el)=>{const on=el.getAttribute('aria-pressed')==='true';el.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));el.setAttribute('aria-pressed',String(!on))},
+ filter:id=>{S.filter=id;render()},
+ pheart:id=>{const p=byId(S.prayers,id);p.heart=!p.heart;render()},
+ unheart:id=>{byId(S.prayers,id).heart=false;render()},
+ release:id=>{const p=byId(S.prayers,id);p.status='released';p.heart=false;render();toast('t_release')},
+ unrelease:id=>{byId(S.prayers,id).status='active';render()},
+ edit:(id,el)=>editItem(el.dataset.k,id,el.dataset.date),
+ del:(id,el)=>{const k=el.dataset.k,key={enc:'enc',prayer:'prayers',gift:'gifts',session:'sessions'}[k];S[key]=S[key].filter(x=>String(x.id)!==String(id));if(k==='prayer')S.gifts.forEach(g=>{if(g.pid===id)g.pid=null});if(el.dataset.back)stack.pop();render();toast('t_del')},
+ answer:id=>{const p=byId(S.prayers,id);openS(()=>`${w('ans_title',0,'h2')}<p class="muted" style="margin:0 0 14px">${w('ans_sub',{תפילה:p.title})}</p>
+   <form class="stack" data-form="answer" data-id="${p.id}"><textarea class="f" id="ad" placeholder="${c('ph_ans')}" autofocus maxlength="2000"></textarea><div class="row"><button class="btn" style="flex:1">${w('ans_save')}</button><button type="button" class="btn ghost" data-act="close">${w('ans_later')}</button></div></form>`)},
+ memory:()=>{const old=S.gifts.filter(g=>parse(g.date)<=new Date(Date.now()-7*864e5)),l=old.length?old:S.gifts;if(!l.length)return toast('gi_none');
+   let m;do{m=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&m.id===S.memory);S.memory=m.id;render()}
+};
+
+const val=(f,s)=>f.querySelector(s)?.value.trim()??'';
+const busy=(f,on)=>{const b=f.querySelector('button:not([type=button])');if(b)b.disabled=on};
+const F={
+ login:async f=>{const email=val(f,'#am'),pw=f.querySelector('#ap').value;S.vmail=email;if(!email||!pw)return setErr('צריך מייל וסיסמה.');
+   if(!LIVE)return enter({id:'demo',email});busy(f,true);
+   const{data,error}=await sb.auth.signInWithPassword({email,password:pw});busy(f,false);
+   if(error){if(/not confirmed/i.test(error.message)){await sb.auth.resend({type:'signup',email,options:SITE?{emailRedirectTo:SITE}:{}}).catch(()=>{});S.vmode='signup';S.auth='checkmail';render();return}return setErr(authErr(error))}
+   enter(data.user)},
+ signup:async f=>{const name=val(f,'#an'),email=val(f,'#am'),p1=f.querySelector('#ap').value,p2=f.querySelector('#ap2').value;S.vmail=email;
+   if(!email)return setErr('צריך כתובת מייל.');if(p1.length<8)return setErr('הסיסמה צריכה לפחות 8 תווים.');if(p1!==p2)return setErr('שתי הסיסמאות לא זהות.');
+   if(!LIVE){S.name=name;S.vmode='signup';S.auth='checkmail';return render()}
+   busy(f,true);const{data,error}=await sb.auth.signUp({email,password:p1,options:Object.assign({data:{display_name:name}},SITE?{emailRedirectTo:SITE}:{})});busy(f,false);
+   if(error)return setErr(authErr(error));
+   if(data.session)return enter(data.user);
+   if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)return setErr(authErr('already registered'));
+   S.vmode='signup';S.auth='checkmail';render()},
+ forgot:async f=>{const email=val(f,'#am');S.vmail=email;if(!email)return setErr('צריך כתובת מייל.');
+   if(LIVE){busy(f,true);const{error}=await sb.auth.resetPasswordForEmail(email,SITE?{redirectTo:SITE}:{});busy(f,false);if(error)return setErr(authErr(error))}
+   S.vmode='recovery';S.auth='checkmail';render()},
+ verify:async f=>{const token=val(f,'#ac').replace(/\D/g,'');if(token.length<6)return setErr('הקוד מהמייל הוא של 6 ספרות לפחות.');
+   if(!LIVE){if(S.vmode==='recovery'){S.auth='newpass';return render()}return enter({id:'demo',email:S.vmail})}
+   busy(f,true);let r;
+   if(S.vmode==='recovery')r=await sb.auth.verifyOtp({email:S.vmail,token,type:'recovery'});
+   else{r=await sb.auth.verifyOtp({email:S.vmail,token,type:'email'});if(r.error)r=await sb.auth.verifyOtp({email:S.vmail,token,type:'signup'})}
+   busy(f,false);if(r.error)return setErr(authErr(r.error));
+   if(S.vmode==='recovery'){S.auth='newpass';return render()}
+   enter(r.data.user)},
+ newpass:async f=>{const p1=f.querySelector('#ap').value,p2=f.querySelector('#ap2').value;if(p1.length<8)return setErr('הסיסמה צריכה לפחות 8 תווים.');if(p1!==p2)return setErr('שתי הסיסמאות לא זהות.');
+   if(!LIVE){toast('t_pass');return enter({id:'demo',email:S.vmail})}
+   busy(f,true);const{data,error}=await sb.auth.updateUser({password:p1});busy(f,false);if(error)return setErr(authErr(error));toast(AND?'t_pass':'np_done');enter(data.user)},
+ chpass:async f=>{const p1=f.querySelector('#cp1').value,p2=f.querySelector('#cp2').value,e=$('#cperr');
+   if(p1.length<8){e.textContent='הסיסמה צריכה לפחות 8 תווים.';return}if(p1!==p2){e.textContent='שתי הסיסמאות לא זהות.';return}
+   if(LIVE){busy(f,true);const{error}=await sb.auth.updateUser({password:p1});busy(f,false);if(error){e.textContent=authErr(error);return}}
+   f.reset();e.textContent='';toast('t_pass')},
+ treasure:f=>{const n=val(f,'#tn');if(!n){closeAll();return}
+   const s=tr.sid?byId(S.sessions,tr.sid):null,today=ymd(new Date());
+   if(s){s.type=tr.type;s.note=n}else S.sessions.unshift({id:nid(),at:new Date().toISOString(),date:today,min:0,plan:null,type:tr.type,note:n});
+   if(f.querySelector('#tg')?.checked)S.gifts.unshift({id:nid(),title:n.slice(0,140),desc:'',cat:'',date:today});
+   closeAll();render();toast('t_tr')},
+ enc:f=>{const t=val(f,'#ne');if(!t)return;S.enc.unshift({id:nid(),t,src:val(f,'#ns'),cat:val(f,'#nc')||'אישי',fav:false,act:true,home:true,timer:true,daily:true});render();toast('t_enc')},
+ prayer:f=>{const t=val(f,'#pt');if(!t)return;const tag=f.querySelector('#ptags [aria-pressed=true]')?.dataset.id||'';
+   S.prayers.unshift({id:nid(),title:t,details:val(f,'#pd'),tag,heart:true,status:'active'});render();toast('t_prayer')},
+ answer:f=>{const p=byId(S.prayers,f.dataset.id);p.status='answered';p.heart=false;p.answeredAt=new Date().toISOString();
+   S.gifts.unshift({id:nid(),title:p.title.slice(0,140),desc:val(f,'#ad'),cat:p.tag,date:ymd(new Date()),pid:p.id});closeAll();celebrate();render();toast('t_ans')},
+ gift:f=>{const t=val(f,'#gt');if(!t)return;S.gifts.unshift({id:nid(),title:t,desc:'',cat:val(f,'#gc'),date:val(f,'#gd')||ymd(new Date())});render();toast('t_gift')},
+ copy:f=>{S.copy[f.dataset.k]=f.querySelector('#cv').value.trim();if(S.copy[f.dataset.k]===DEF[f.dataset.k])delete S.copy[f.dataset.k];back();render();toast('t_saved')},
+ litem:f=>{const k=f.dataset.k,i=f.dataset.i,v=k==='durations'?Math.max(0,Math.min(240,+val(f,'#lv')||0)):val(f,'#lv');if(v===''&&k!=='durations')return;
+   if(i===''){if(!S.L[k].includes(v))S.L[k].push(v)}else{const o=S.L[k][+i];S.L[k][+i]=v;renameRefs(k,o,v)}
+   if(k==='durations')S.L[k].sort((a,b)=>(a||999)-(b||999));back();render();toast('t_saved')},
+ item:f=>{const k=f.dataset.k,id=f.dataset.id,isNew=id==='new',key={enc:'enc',prayer:'prayers',gift:'gifts',session:'sessions'}[k];
+   let it=isNew?{id:nid()}:byId(S[key],id);
+   if(k==='enc'){const t=val(f,'#e_t');if(!t)return;Object.assign(it,{t,src:val(f,'#e_src'),cat:val(f,'#e_cat')||'אישי'});if(isNew)Object.assign(it,{fav:false,act:true,home:true,timer:true,daily:true})}
+   if(k==='prayer'){const t=val(f,'#e_title');if(!t)return;Object.assign(it,{title:t,details:val(f,'#e_details'),tag:val(f,'#e_tag'),heart:f.querySelector('#e_heart').checked});if(isNew)it.status='active'}
+   if(k==='gift'){const t=val(f,'#e_title');if(!t)return;Object.assign(it,{title:t,desc:val(f,'#e_desc'),date:val(f,'#e_date')||ymd(new Date()),cat:val(f,'#e_cat')})}
+   if(k==='session'){Object.assign(it,{note:val(f,'#e_note'),type:val(f,'#e_type'),date:val(f,'#e_date')||ymd(new Date()),min:Math.max(0,Math.min(240,+val(f,'#e_min')||0))});if(isNew)it.plan=null}
+   if(isNew)S[key].unshift(it);back();render();toast('t_saved')}
+};
+
+document.addEventListener('click',e=>{
+  if(S.edit){const t=e.target.closest('[data-c]');if(t&&!t.closest('#ebar')){e.preventDefault();e.stopPropagation();ecopy(t.dataset.c);return}}
+  const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act]){e.preventDefault();A[b.dataset.act](b.dataset.id,b)}},true);
+document.addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.form]?.(e.target)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.p){S.prefs[t.dataset.p]=t.type==='number'?(t.value===''?null:+t.value):t.value;persist();saved()}if(t.dataset.s){const v=t.value.trim();if(v||t.dataset.s==='name')S[t.dataset.s]=v;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='wq'){wq=e.target.value.trim();$('#wlist').innerHTML=wordsList()}});
+$('#sw2').addEventListener('click',e=>{if(e.target.id==='sw2')closeAll()});
+const blur=$('#blur');
+$('#eye').onclick=()=>blur.classList.add('on');
+blur.onclick=()=>blur.classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(stack.length&&!blur.classList.contains('on'))return back();if(S.prefs.blur&&S.user)blur.classList.toggle('on')});
+
+/* התחלה */
+(async()=>{
+  if(LIVE){
+    let recovering=LINK&&LINK.type==='recovery';
+    sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;S.auth='newpass';if(S.view!=='auth'){S.view='auth'}render()}if(ev==='SIGNED_OUT'&&S.user){S.user=null;snap=null}if(ev==='TOKEN_REFRESHED'&&session)S.user=session.user});
+    const{data}=await sb.auth.getSession().catch(()=>({data:{}}));
+    if(LINK){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+    if(LINK&&LINK.err&&!data?.session){S.view='auth';S.auth='login';render();setErr(c('link_bad'));return}
+    if(recovering&&data?.session){S.view='auth';S.auth='newpass';render();return}
+    if(LINK&&data?.session&&/signup|email|invite/.test(LINK.type||'')){S.view='auth';S.auth='confirmed';render();return}
+    if(data?.session?.user)return enter(data.session.user);
+  }
+  S.view='auth';render();native();
+  if(!LIVE&&location.protocol.startsWith('http')&&!AND&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+if(LIVE&&!AND&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

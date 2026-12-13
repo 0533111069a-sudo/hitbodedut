@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:navigationBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/sage</item>
+    </style>
+    <color name="cream">#F6F1E7</color>
+    <color name="card">#FFFDF8</color>
+    <color name="sage">#5E7D61</color>
+    <color name="gold">#C9B37E</color>
+    <color name="ink">#2F3A2F</color>
+    <color name="soft">#5F6B5E</color>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ההתבודדות שלי</string>
+    <string name="channel_name">תזכורות עדינות</string>
+    <string name="channel_desc">תזכורת לרגע של שקט, בשעה ובימים שבחרת</string>
+    <string name="widget_label">משפט לחיזוק</string>
+    <string name="widget_desc">משפט חיזוק יומי מבנק העידוד שלך</string>
+    <string name="widget_empty">פותחים את האפליקציה ומסמנים משפטים כ״כרטיסיית חיזוק יומית״</string>
+</resources>

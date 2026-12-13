@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// כל הפרטים המשתנים נקראים מ-config.json שבשורש המאגר
+def cfg = new groovy.json.JsonSlurper().parse(rootProject.file('../config.json'))
+def ks = System.getenv('KEYSTORE_PATH')
+
+android {
+    namespace 'app.hitbodedut'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId cfg.androidPackage ?: 'com.hadaskorkos.hitbodedut'
+        minSdk 26
+        targetSdk 36
+        versionCode cfg.versionCode as Integer
+        versionName cfg.versionName as String
+    }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    sourceSets {
+        main {
+            // האפליקציה עצמה: התיקייה web שבשורש המאגר (נבנית ע״י tools/build.py)
+            assets.srcDirs = [rootProject.file('../web')]
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
