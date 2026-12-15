@@ -1,8 +1,8 @@
 {
   "appName": "ההתבודדות שלי",
   "androidPackage": "com.hadaskorkos.hitbodedut",
-  "versionName": "1.1.0",
-  "versionCode": 2,
+  "versionName": "1.2.0",
+  "versionCode": 3,
   "supabaseUrl": "https://pibncmughjzvtgdettin.supabase.co",
   "supabaseAnonKey": "sb_publishable__ZwGKWuXWFVgICmz4suzig_BWPoPrx_",
   "webUrl": "https://0533111069a-sudo.github.io/hitbodedut/"
