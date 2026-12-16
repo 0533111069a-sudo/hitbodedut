@@ -132,6 +132,11 @@ textarea.f{resize:vertical;min-height:80px}
 .meter i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
 .code{letter-spacing:.5em;text-align:center;font-size:24px!important;direction:ltr}
 .hd{padding:22px 0 0}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who .acct{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;color:var(--soft);min-height:36px}
+.who .acct b{font-weight:500;color:var(--ink)}
+.who .acct button{border:0;background:var(--tint);color:var(--ink);border-radius:99px;padding:4px 10px;min-height:28px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.who .acct svg{width:15px;height:15px}
 .greet{font-size:44px;margin-top:6px}
 .quote{position:relative;padding:26px 24px 16px;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--tint) 60%,var(--card)));overflow:hidden}
 .quote::before{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--acc);opacity:.18}
@@ -493,7 +498,7 @@ V.home=()=>{
   if(!homeEnc||!S.enc.includes(homeEnc))homeEnc=pickEnc('home');
   const hp=S.prayers.filter(p=>p.status==='active'&&p.heart);
   return `<div class="fade stack">
-  <div class="hd"><span class="small muted">${esc(S.space)}</span>${w(greetK(),0,'h1').replace('<h1','<h1 class="greet"')}</div>
+  <div class="hd"><div class="who"><span class="small muted">${esc(S.space)}</span>${S.user?`<span class="acct">${ic('lock')}<b>${esc(shownUser(S.user.email)||S.name)}</b><button data-act="logout" aria-label="התנתקות והחלפת משתמש">${ic('out')} התנתקות</button></span>`:''}</div>${w(greetK(),0,'h1').replace('<h1','<h1 class="greet"')}</div>
   <div class="card quote">${homeEnc?`<p>${esc(homeEnc.t)}</p><div class="row" style="justify-content:space-between"><small class="muted">${esc(homeEnc.src)}</small><span class="row" style="gap:0"><button class="ib" data-act="edit" data-k="enc" data-id="${homeEnc.id}" aria-label="עריכת המשפט">${ic('pen')}</button><button class="ib" data-act="newenc" aria-label="משפט אחר">${ic('redo')}</button></span></div>`
    :`<p style="font-size:20px">${w('enc_empty')}</p><small class="muted">${w('enc_empty_s')}</small>`}</div>
   ${S.prefs.focus?`<div class="focus"><i></i><span><span class="muted">${w('focus_lbl')}</span> ${esc(S.prefs.focus)}</span><button class="ib" data-act="tab" data-id="goals" data-go="1" aria-label="שינוי המוקד">${ic('pen')}</button></div>`:''}
