@@ -16,6 +16,12 @@ android {
         targetSdk 36
         versionCode cfg.versionCode as Integer
         versionName cfg.versionName as String
+        // האתר החי: האפליקציה טוענת ממנו את התוכן, כך ששינויים מגיעים לכולם בלי התקנה מחדש
+        resValue 'string', 'web_url', (cfg.webUrl ?: '') as String
+    }
+
+    buildFeatures {
+        resValues true
     }
 
     signingConfigs {

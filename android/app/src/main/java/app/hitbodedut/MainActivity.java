@@ -13,6 +13,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -31,6 +32,16 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private FrameLayout root;
+    private Uri remote;          // האתר החי (מ-config.json → webUrl)
+    private boolean fellBack;    // אם אין אינטרנט: עוברים לעותק שבתוך האפליקציה
+
+    /** דף "שלנו" = העותק שבתוך האפליקציה או האתר החי. כל השאר נפתח מחוץ לאפליקציה (וואטסאפ, חיוג, קישורים). */
+    private boolean isOurs(Uri u) {
+        if (u == null || u.getHost() == null) return false;
+        if (HOST.equals(u.getHost())) return true;
+        return remote != null && remote.getHost().equals(u.getHost())
+                && u.getPath() != null && u.getPath().startsWith(remote.getPath() == null ? "/" : remote.getPath());
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,9 +91,26 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                if (req.isForMainFrame() && !fellBack && remote != null && remote.getHost().equals(req.getUrl().getHost())) {
+                    fellBack = true;
+                    view.loadUrl(START);
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse res) {
+                if (req.isForMainFrame() && !fellBack && res.getStatusCode() >= 400
+                        && remote != null && remote.getHost().equals(req.getUrl().getHost())) {
+                    fellBack = true;
+                    view.loadUrl(START);
+                }
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                if (HOST.equals(u.getHost())) return false;
+                if (isOurs(u)) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, u));
                 } catch (Exception ignored) { }
@@ -90,8 +118,10 @@ public class MainActivity extends Activity {
             }
         });
 
+        String w = getString(R.string.web_url);
+        remote = (w == null || w.isEmpty()) ? null : Uri.parse(w);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(START);
+        else web.loadUrl(remote != null ? remote.toString() : START);
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(

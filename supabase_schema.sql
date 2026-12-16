@@ -387,3 +387,17 @@ revoke execute on function public.delete_my_account() from public, anon;
 grant  execute on function public.delete_my_account() to authenticated;
 
 -- סוף הקובץ
+
+-- ============================================================================
+--  דופק: פונקציה ריקה שהבנייה האוטומטית ב-GitHub קוראת לה כל 3 ימים,
+--  כדי ש-Supabase לא ישהה את הפרויקט בתוכנית החינמית. לא חושפת שום מידע.
+-- ============================================================================
+create or replace function public.keepalive()
+returns integer
+language sql
+stable
+security invoker
+set search_path = ''
+as $$ select 1 $$;
+revoke execute on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;
