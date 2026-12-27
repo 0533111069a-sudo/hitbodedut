@@ -53,6 +53,8 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/hitbodedut-$V.apk"
           cp android/app/build/outputs/bundle/release/app-release.aab "dist/hitbodedut-$V.aab"
+          # שם קבוע, כדי שהקישור ".../releases/latest/download/hitbodedut.apk" תמיד יוריד את הגרסה האחרונה
+          cp android/app/build/outputs/apk/release/app-release.apk dist/hitbodedut.apk
           echo "v=$V" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
